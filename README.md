@@ -16,7 +16,7 @@ Pemutar musik web dengan beranda bergaya Spotify / YouTube Music dan mode panggu
 ## Preview Tampilan
 
 ### 1. Beranda Koleksi (Gaya Spotify / YouTube Music)
-Tampilan awal saat aplikasi dibuka. Dilengkapi sidebar navigasi dan filter cepat (suasana dan genre), bilah status audio kurasi 1 baris yang ringkas, rak Pilihan Cepat, rak album suasana dengan tombol geser kiri/kanan, pemutar bawah 84px, serta navigasi cepat 4 ikon di layar ponsel.
+Tampilan awal saat aplikasi dibuka. Dilengkapi sidebar navigasi cepat, pencarian instan, filter suasana dan genre, bilah aksi seragam (Unggah File MP3, Unggah Folder Musik, dan Impor Playlist YTM / Spotify), rak Pilihan Cepat, rak album suasana dengan efek fade tepi kanan yang halus, serta bilah navigasi bawah 4 ikon di layar ponsel.
 
 ![Beranda Spotify YTM](docs/screenshots/01-home-spotify-ytm.png)
 
@@ -63,24 +63,27 @@ Buka `http://localhost:5173` di browser.
 
 ---
 
-## Impor Playlist YouTube Music & Lagu Lokal
+## Impor Playlist (YouTube Music / Spotify) & Folder Musik Lokal
 
-Anda punya 3 cara untuk mengisi dan memutar musik:
+Anda punya 4 cara untuk mengisi dan memutar musik:
 
 1. **Lengkapi 14 Lagu Kurasi Sekali Klik / Perintah**
    Jalankan `npm run setup:media` di terminal, atau klik tombol **Lengkapi Audio 14 Lagu Kurasi** di banner atas Beranda saat `npm run dev` berjalan.
-2. **Impor Playlist YouTube / YouTube Music**
-   Klik **Impor Playlist YTM** di sidebar, tempel tautan playlist publik (`https://music.youtube.com/playlist?list=...`), centang lagu yang diinginkan, lalu klik unduh. Audio MP3, sampul, dan lirik sinkron dari LRCLIB akan dipasang otomatis dan langsung bisa diputar tanpa reload halaman.
-3. **Unggah atau Drag & Drop MP3 / LRC**
-   Tarik file `.mp3` (atau pasangan `.mp3` + `.lrc`) langsung ke jendela browser. Berfungsi di lokal maupun di GitHub Pages statis tanpa perlu backend.
+2. **Impor Playlist YouTube Music atau Spotify**
+   Klik **Impor Playlist (YTM / Spotify)** di sidebar atau banner atas, tempel tautan playlist publik (`https://music.youtube.com/playlist?list=...` atau `https://open.spotify.com/playlist/...`), centang lagu yang diinginkan, lalu unduh. Audio MP3, sampul album resmi persegi 600x600, dan lirik sinkron dari LRCLIB akan dipasang otomatis ke Koleksi Terpasang.
+3. **Unggah Folder Musik Lokal Sekaligus (ID3v2 + LRC + Auto-Cover)**
+   Klik **Unggah Folder Musik** atau tarik folder musik langsung ke jendela browser. Aplikasi membaca tag ID3v2 (`TIT2`, `TPE1`, `TCON`, dan sampul `APIC`), memasangkan file `.lrc` bernama sama ke antrean, serta mencari sampul album resmi di latar belakang jika file belum membawa sampul tertanam.
+4. **Unggah atau Drag & Drop File MP3 / LRC**
+   Tarik file `.mp3` (atau pasangan `.mp3` + `.lrc`) langsung ke jendela browser. Berfungsi baik di lokal maupun di GitHub Pages statis tanpa perlu backend.
 
 ---
 
 ## Fitur Utama
 
+- **Sampul Album Resmi Persegi (600x600 Auto-Fetch):** Seluruh lagu kurasi dan hasil impor playlist secara otomatis mengambil artwork album resmi beresolusi minimal 600x600 (iTunes Search API & Deezer), lengkap dengan perintah `node scripts/import_ytm_playlist.cjs --repair-covers` untuk memperbarui sampul lama.
 - **Hero-to-Dock Album Art & Ambient Cover Backdrop:** Kartu sampul album membesar di tengah panggung saat jeda instrumental (*Hero Mode*) dan meluncur ke kiri bawah (*Dock Mode*) saat lirik berjalan, dipadukan dengan pendaran warna dominan sampul dan latar belakang buram adaptif.
-- **Unified 1-Row Cinema HUD & Auto-Fade:** Seluruh kontrol panggung (tombol Beranda, pemilih lagu, indikator babak aktif, pemutar, Lirik, dan Studio) menyatu dalam satu baris bersih yang meredup otomatis saat kursor diam 3,5 detik.
-- **Beranda Hybrid & Navigasi Mobile:** Sidebar navigasi, pencarian instan, filter suasana/genre, tombol geser rak album di desktop, bilah navigasi bawah 4 ikon di layar ponsel, serta modal Jukebox berdesain seragam dengan transisi scroll halus.
+- **Unified 1-Row Cinema HUD & Auto-Fade:** Seluruh kontrol panggung (tombol Beranda, pemilih lagu, indikator babak aktif, pemutar, Lirik, dan Studio) menyatu dalam satu baris bersih yang meredup otomatis saat kursor diam 3,5 detik, dengan daftar 18 panggung Visual 2D yang scroll-aman tanpa bertabrakan dengan shortcut bawah.
+- **Beranda Hybrid & Folder Musik Lokal:** Sidebar navigasi, pencarian instan, filter suasana/genre, efek fade tepi kanan pada rak suasana, tombol unggah folder musik beserta pembaca ID3v2/APIC dan antrean otomatis, serta bilah navigasi bawah 4 ikon di layar ponsel.
 - **Audio Engine Web Audio API:** 5 mode DSP ruang akustik (Auto-Adaptif, Studio Master, Midnight Lo-Fi, 8D Spatial HRTF, Cathedral Hall 2.4s, Warm Vinyl), kontrol kecepatan 0.85x sampai 1.15x, A-B Loop, dan Sleep Timer.
 - **Karaoke 50ms & Tap-to-Sync Studio:** Lirik kata per kata dengan terjemahan opsional, pergeseran area lirik otomatis saat panel Studio/Lirik dibuka, penggeser offset langsung (`±0.05s`), pencari lirik LRCLIB, dan editor Tap-to-Sync di browser.
 - **Live Disk Streaming & Quote Card PNG:** Dukungan HTTP Range (206) saat berjalan lokal serta ekspor gambar kutipan lirik 9:16 (Story) atau 1:1 (Feed).
@@ -121,10 +124,10 @@ Seluruh visual dipisah per modul di `src/visuals/scenes/` agar ringan dan mudah 
 │   ├── lyrics/                    # Lirik karaoke tersinkron 50ms (.json)
 │   └── video/                     # Video latar lokal opsional (diabaikan Git)
 ├── scripts/
-│   ├── import_ytm_playlist.cjs    # Importer playlist YTM & setup audio kurasi
+│   ├── import_ytm_playlist.cjs    # Importer playlist YTM/Spotify, cover resmi & setup audio kurasi
 │   └── calibrate_karaoke_words.cjs # Kalibrasi timing kata 50ms
 ├── src/
-│   ├── audio/                     # Web Audio DSP, clock presisi, fallback ambient
+│   ├── audio/                     # Web Audio DSP, clock presisi, pemindai folder lokal & tag ID3v2
 │   ├── lyrics/                    # Mesin karaoke, pencari LRCLIB, Tap-to-Sync
 │   ├── scroll/                    # Lenis scrollytelling 4 babak & isolasi scroll
 │   ├── ui/                        # homeView.js, studioHud.js, jukeboxModal.js

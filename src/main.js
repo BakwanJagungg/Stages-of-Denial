@@ -80,6 +80,7 @@ import { initJukeboxModal } from './ui/jukeboxModal.js';
 import { initHomeView } from './ui/homeView.js';
 import { initTapSyncStudio } from './lyrics/tapSyncStudio.js';
 import { initLyricSearchModal } from './lyrics/lyricSearchModal.js';
+import { scanLocalAudioFiles } from './audio/localMediaScanner.js';
 
 let tracksData = [...initialTracksData];
 let currentActiveTrackId = 'penyangkalan';
@@ -97,10 +98,12 @@ function getUpNextQueue() {
   return [...upNextQueue];
 }
 
-function enqueueTrackNext(track) {
+function enqueueTrackNext(track, { silent = false } = {}) {
   if (!track) return;
   upNextQueue.push(track);
-  showToast(`➕ Ditambahkan ke Antrean (#${upNextQueue.length}): ${track.title}`);
+  if (!silent) {
+    showToast(`➕ Ditambahkan ke Antrean (#${upNextQueue.length}): ${track.title}`);
+  }
 }
 
 function consumeNextQueuedTrack() {
@@ -152,6 +155,7 @@ function setGenreFilter(nextGenre = 'all') {
  * start audio/visuals, and jump to `initialTime` when provided.
  */
 async function selectTrack(track, customFile = null, initialTime = 0, autoStartPlayback = true) {
+  const effectiveFile = customFile || track?._localFile || null;
   resetCrossfadeFilter(0.15);
   currentActiveTrackId = track.id;
   currentActiveTrack = track;
@@ -159,7 +163,7 @@ async function selectTrack(track, customFile = null, initialTime = 0, autoStartP
 
   setLyricOffsetTrack(track.id);
   setActiveTrack(track);
-  if (customFile) {
+  if (effectiveFile) {
     homeCtrl?.markTrackAudioStatus(track.id, true);
   }
   homeCtrl?.syncTrackUi(track);
@@ -171,7 +175,7 @@ async function selectTrack(track, customFile = null, initialTime = 0, autoStartP
   const outroBadgeEl = document.getElementById('outroTrackBadge');
   if (outroBadgeEl) outroBadgeEl.textContent = track.genre || 'Music';
   const outroCoverEl = document.getElementById('outroCoverImg');
-  if (outroCoverEl) outroCoverEl.src = track.coverSrc || '/assets/covers/penyangkalan.webp';
+  if (outroCoverEl) outroCoverEl.src = track.coverSrc || '/assets/covers/penyangkalan.jpg';
 
   document.querySelectorAll('.track-card').forEach((card) => {
     card.classList.toggle('active', card.dataset.trackId === track.id);
@@ -179,7 +183,7 @@ async function selectTrack(track, customFile = null, initialTime = 0, autoStartP
 
   if (autoStartPlayback) {
     startVisualizer();
-    if (customFile || homeCtrl?.getCurrentView() === 'home') {
+    if (effectiveFile || homeCtrl?.getCurrentView() === 'home') {
       homeCtrl?.enterStageView();
     }
   }
@@ -187,13 +191,13 @@ async function selectTrack(track, customFile = null, initialTime = 0, autoStartP
 
   const [resolvedSubs] = await Promise.all([
     Array.isArray(track.subtitles) ? Promise.resolve(track.subtitles) : loadTrackLyrics(track),
-    switchTrack(track, customFile, initialTime, autoStartPlayback),
+    switchTrack(track, effectiveFile, initialTime, autoStartPlayback),
   ]);
 
   if (currentActiveTrackId === track.id && !Array.isArray(track.subtitles)) {
     currentActiveTrack = { ...track, subtitles: resolvedSubs };
     const hasVocal = resolvedSubs.some((s) => s && !s.isInstrumental);
-    if (!hasVocal && !customFile && import.meta.env.DEV) {
+    if (!hasVocal && !effectiveFile && import.meta.env.DEV) {
       setTrackSubtitles(resolvedSubs, 'auto-searching');
       autoResolveMissingLyrics(track).then((resolved) => {
         if (resolved?.found && currentActiveTrackId === track.id) {
@@ -235,6 +239,7 @@ hudCtrl = initStudioHud({
     currentActiveTrack = t;
   },
   onOpenTapSync: () => tapSyncCtrl?.open(),
+  onLocalFilesDropped: (files) => handleLocalFilesImport(files, 'Drag & Drop'),
 });
 
 jukeboxCtrl = initJukeboxModal({
@@ -349,6 +354,90 @@ document.getElementById('signalStatusPill')?.addEventListener('click', () => {
   if (getLyricSignalStatus() === 'instrumental') {
     lyricSearchCtrl?.open(currentActiveTrack, true);
   }
+});
+
+async function handleLocalFilesImport(fileList, sourceLabel = 'Lokal') {
+  const { items, standaloneLrc } = await scanLocalAudioFiles(fileList, {
+    defaultArtist: sourceLabel === 'Folder' ? 'Folder Lokal' : 'Local File',
+    onTrackCoverHydrated: (trackId, meta) => {
+      if (!meta?.artworkUrl) return;
+      tracksData = tracksData.map((t) =>
+        t.id === trackId
+          ? {
+              ...t,
+              coverSrc: meta.artworkUrl,
+              ...(meta.genre && t.genre === 'User Audio' ? { genre: meta.genre } : {}),
+            }
+          : t
+      );
+      if (currentActiveTrackId === trackId) {
+        currentActiveTrack = {
+          ...currentActiveTrack,
+          coverSrc: meta.artworkUrl,
+          ...(meta.genre && currentActiveTrack.genre === 'User Audio' ? { genre: meta.genre } : {}),
+        };
+        setActiveTrack(currentActiveTrack);
+        homeCtrl?.syncTrackUi(currentActiveTrack);
+        const outroCoverEl = document.getElementById('outroCoverImg');
+        if (outroCoverEl) outroCoverEl.src = meta.artworkUrl;
+      }
+      jukeboxCtrl?.renderTracksGrid();
+      homeCtrl?.refresh();
+    },
+  });
+
+  if (items.length === 0) {
+    if (standaloneLrc && standaloneLrc.subtitles.length > 0) {
+      const merged = {
+        ...currentActiveTrack,
+        subtitles: standaloneLrc.subtitles,
+        lyricMode: 'synced',
+        acts: standaloneLrc.acts,
+      };
+      currentActiveTrack = merged;
+      setActiveTrack(merged);
+      showToast(`📝 Lirik LRC disinkronkan (${standaloneLrc.subtitles.length} baris)`);
+    } else {
+      showToast('⚠ Tidak ada berkas audio yang ditemukan.');
+    }
+    return;
+  }
+
+  const importedTracks = items.map((it) => it.track);
+  tracksData = [...importedTracks, ...tracksData];
+  importedTracks.forEach((t) => homeCtrl?.markTrackAudioStatus(t.id, true));
+
+  for (let i = 1; i < items.length; i++) {
+    enqueueTrackNext(items[i].track, { silent: true });
+  }
+
+  hudCtrl?.refreshGenreOptions();
+  jukeboxCtrl?.refreshQueueUi();
+  jukeboxCtrl?.renderTracksGrid();
+  homeCtrl?.refresh();
+
+  await selectTrack(items[0].track, items[0].file);
+  if (items.length > 1) {
+    showToast(`📁 Memuat ${items.length} lagu dari ${sourceLabel} ke antrean`);
+  } else {
+    showToast(`🎧 Memuat: ${items[0].track.artist} · ${items[0].track.title}`);
+  }
+}
+
+document.getElementById('audioFileInput')?.addEventListener('change', async (e) => {
+  const files = e.target.files;
+  if (files && files.length > 0) {
+    await handleLocalFilesImport(files, 'File Lokal');
+  }
+  e.target.value = '';
+});
+
+document.getElementById('folderUploadInput')?.addEventListener('change', async (e) => {
+  const files = e.target.files;
+  if (files && files.length > 0) {
+    await handleLocalFilesImport(files, 'Folder');
+  }
+  e.target.value = '';
 });
 
 if (import.meta.env.DEV) {

@@ -601,7 +601,7 @@ window.addEventListener(
     e.stopPropagation();
 
     const scroller = e.target.closest?.(
-      '#homeMain, #homeSidebar, .studio-tab-panel, .lyric-drawer-list, .tracks-grid, .tap-sync-panel, .lyric-search-results'
+      '.studio-scene-grid, #homeMain, #homeSidebar, .studio-tab-panel, .lyric-drawer-list, .tracks-grid, .tap-sync-panel, .lyric-search-results'
     );
     if (!scroller) {
       e.preventDefault();

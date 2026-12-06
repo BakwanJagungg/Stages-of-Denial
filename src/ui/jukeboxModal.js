@@ -341,7 +341,7 @@ export function initJukeboxModal({
       btnLoadPlaylistUrl.disabled = true;
       btnLoadPlaylistUrl.textContent = 'Memuat...';
     }
-    if (playlistCatalogMetaEl) playlistCatalogMetaEl.textContent = 'Memindai daftar lagu playlist via yt-dlp...';
+    if (playlistCatalogMetaEl) playlistCatalogMetaEl.textContent = 'Memindai daftar lagu playlist (YTM / Spotify)...';
     updateSelectionActionBar();
 
     try {
@@ -537,7 +537,7 @@ export function initJukeboxModal({
             ${
               isInstalled
                 ? `<span class="playlist-installed-badge">Terpasang</span>`
-                : `<span class="track-badge">YTM Playlist</span>`
+                : `<span class="track-badge">${item.source === 'spotify' ? 'Spotify Playlist' : 'YTM Playlist'}</span>`
             }
             ${durText ? `<span class="track-duration">${durText}</span>` : ''}
           </div>
@@ -840,30 +840,6 @@ export function initJukeboxModal({
     },
     { passive: true }
   );
-
-  // Local MP3 upload handler with instant fallback artwork and zero-latency playback
-  audioFileInput?.addEventListener('change', async (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const cleanTitle = file.name.replace(/\.[^.]+$/, '');
-    const dyn = generateDynamicTrackPalette(cleanTitle);
-    const initialCover = createInitialCoverDataUrl(cleanTitle, dyn.accentPrimary, dyn.accentSecondary);
-    await selectTrack(
-      {
-        id: 'custom-' + Date.now(),
-        title: cleanTitle,
-        artist: 'Local File',
-        year: 'Custom',
-        genre: 'User Audio',
-        coverSrc: initialCover,
-        ...dyn,
-        bgColor: '#0B0C10',
-        lyricMode: 'instrumental',
-        description: 'Custom Local Audio Playback',
-      },
-      file
-    );
-  });
 
   renderTracksGrid();
   syncInstalledTracksFromServer();

@@ -46,6 +46,7 @@ import {
   setUpNextSyncCallback,
 } from '../scroll/scrollyDirector.js';
 import { enhanceGenreSelect } from './customSelect.js';
+import { extractFilesFromDataTransfer } from '../audio/localMediaScanner.js';
 
 /** Format seconds into `MM:SS`. */
 export function formatLoopSec(sec) {
@@ -167,6 +168,7 @@ export function initStudioHud({
   selectTrack,
   setCustomTrack,
   onOpenTapSync,
+  onLocalFilesDropped,
 }) {
   setLyricSignalCallback((mode) => updateSignalStatusUi(mode));
 
@@ -990,8 +992,13 @@ export function initStudioHud({
     dropOverlay?.classList.remove('visible');
     dropOverlay?.setAttribute('aria-hidden', 'true');
 
-    const files = Array.from(e.dataTransfer?.files || []);
+    const files = await extractFilesFromDataTransfer(e.dataTransfer);
     if (!files.length) return;
+    if (typeof onLocalFilesDropped === 'function') {
+      await onLocalFilesDropped(files);
+      return;
+    }
+
     const audioFile = files.find(isAudioFile);
     const lrcFile = files.find((f) => /\.lrc$/i.test(f.name)) || (!audioFile ? files.find(isLrcFile) : null);
 

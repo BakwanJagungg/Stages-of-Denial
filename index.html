@@ -68,12 +68,16 @@
             <span>Tap-to-Sync Studio</span>
           </button>
           <label for="audioFileInput" id="navUploadMp3" class="home-nav-item" role="button" tabindex="0">
-            <span class="home-nav-ico" aria-hidden="true">📤</span>
-            <span>Unggah MP3</span>
+            <span class="home-nav-ico" aria-hidden="true">📄</span>
+            <span>Unggah File MP3</span>
+          </label>
+          <label for="folderUploadInput" id="navUploadFolder" class="home-nav-item" role="button" tabindex="0">
+            <span class="home-nav-ico" aria-hidden="true">📁</span>
+            <span>Unggah Folder Musik</span>
           </label>
           <button type="button" id="navImportYtm" class="home-nav-item">
-            <span class="home-nav-ico" aria-hidden="true">📥</span>
-            <span>Impor Playlist YTM</span>
+            <span class="home-nav-ico" aria-hidden="true">🔗</span>
+            <span>Impor Playlist (YTM / Spotify)</span>
           </button>
         </nav>
 
@@ -126,10 +130,13 @@
 
             <div class="home-onboarding-actions">
               <label for="audioFileInput" class="home-cta-primary" role="button" tabindex="0">
-                <span>📤 Unggah <span class="home-cta-long">/ Drag &amp; Drop </span>MP3</span>
+                <span>📄 Unggah File MP3</span>
+              </label>
+              <label for="folderUploadInput" id="btnUploadFolderBanner" class="home-cta-secondary" role="button" tabindex="0">
+                <span>📁 Unggah Folder Musik</span>
               </label>
               <button type="button" id="btnOnboardingImportYtm" class="home-cta-secondary">
-                <span>📥 Impor Playlist YTM</span>
+                <span>🔗 Impor Playlist <span class="home-cta-long">(YTM / Spotify)</span></span>
               </button>
               <button type="button" id="btnSetupCuratedMedia" class="home-cta-secondary">
                 <span>⬇ Lengkapi Audio 14 Lagu Kurasi</span>
@@ -288,7 +295,7 @@
               Koleksi Terpasang (<span id="tabInstalledCount">14</span>)
             </button>
             <button type="button" id="tabPlaylistBtn" class="jukebox-tab" role="tab" aria-selected="false" aria-controls="panelPlaylistCatalog">
-              + Pilih dari Playlist YTM (<span id="tabPlaylistCount">239</span>)
+              + Impor Playlist YTM / Spotify (<span id="tabPlaylistCount">239</span>)
             </button>
           </div>
           <h1 class="sr-only" id="gatewayTitle">Anthology Library</h1>
@@ -317,9 +324,13 @@
             <span class="jukebox-result-count" id="jukeboxResultCount" role="status" aria-live="polite">14 lagu</span>
             <label for="audioFileInput" class="jukebox-upload-btn" title="Muat berkas MP3 Anda sendiri">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-              <span>Unggah MP3</span>
+              <span>File MP3</span>
             </label>
-            <input type="file" id="audioFileInput" accept="audio/*" hidden>
+            <label for="folderUploadInput" class="jukebox-upload-btn" title="Muat seluruh folder musik lokal ke antrean">
+              <span>📁 Folder</span>
+            </label>
+            <input type="file" id="audioFileInput" accept="audio/*" multiple hidden>
+            <input type="file" id="folderUploadInput" webkitdirectory directory multiple accept="audio/*" hidden>
             <button type="button" id="btnOpenTapSyncJukebox" class="jukebox-upload-btn jukebox-sync-cta" title="Buat &amp; sinkronkan lirik karaoke (Tap-to-Sync Studio)">
               <span>✨ Buat / Sync Lirik</span>
             </button>
@@ -341,7 +352,7 @@
       <div id="panelPlaylistCatalog" class="jukebox-tabpanel" role="tabpanel" aria-labelledby="tabPlaylistBtn" hidden>
         <div class="playlist-url-bar">
           <div class="playlist-url-input-wrap">
-            <input type="url" id="playlistUrlInput" class="playlist-url-input" placeholder="Tempel URL YouTube / YouTube Music Playlist (https://...list=...)" aria-label="URL Playlist YouTube atau YouTube Music" autocomplete="off">
+            <input type="url" id="playlistUrlInput" class="playlist-url-input" placeholder="Tempel URL YouTube Music (...list=...) atau Spotify (open.spotify.com/playlist/...)" aria-label="URL Playlist YouTube Music atau Spotify" autocomplete="off">
             <button type="button" id="btnLoadPlaylistUrl" class="btn-primary-sm">Muat Playlist</button>
             <button type="button" id="btnResetDefaultPlaylist" class="btn-secondary-sm" title="Kembali ke Playlist Utama (239 lagu)">Playlist Utama</button>
           </div>
@@ -477,8 +488,8 @@
   <div class="drop-overlay" id="dropOverlay" aria-hidden="true">
     <div class="drop-overlay-card">
       <div class="drop-eyebrow">CUSTOM AUDIO STUDIO</div>
-      <h2 class="drop-title">Lepas Berkas .MP3 &amp; .LRC Anda</h2>
-      <p class="drop-desc">Jatuhkan berkas audio (.mp3/.wav) dan/atau lirik LRC tersinkron (.lrc) untuk memutar langsung dengan Silk Aurora &amp; mesin karaoke presisi.</p>
+      <h2 class="drop-title">Lepas Berkas MP3, Folder Musik, atau .LRC</h2>
+      <p class="drop-desc">Jatuhkan berkas audio (.mp3/.wav), satu folder musik sekaligus, dan/atau lirik .lrc untuk dimuat ke antrean &amp; Panggung Sinema.</p>
     </div>
   </div>
 

@@ -118,7 +118,7 @@ function ytmPlaylistImporterPlugin() {
           const { DEFAULT_PLAYLIST_URL, loadPlaylistCatalog } = require(IMPORTER_PATH);
           const rawInput = body?.playlistUrl !== undefined ? body.playlistUrl : body?.url;
           const targetUrl = String(rawInput || '').trim() || DEFAULT_PLAYLIST_URL;
-          const catalog = loadPlaylistCatalog(targetUrl);
+          const catalog = await loadPlaylistCatalog(targetUrl);
           return sendJson(res, 200, { ok: true, ...catalog });
         } catch (err) {
           const status = err.message?.includes('tidak valid') ? 400 : 500;
@@ -283,6 +283,24 @@ function ytmPlaylistImporterPlugin() {
           return sendJson(res, 200, result);
         } catch (err) {
           return sendJson(res, err.statusCode || 500, { ok: false, error: err.message });
+        }
+      });
+
+      // POST /api/fetch-track-cover — Resolve official square album artwork URL for local tracks
+      server.middlewares.use('/api/fetch-track-cover', async (req, res, next) => {
+        if (req.method !== 'POST') return next();
+        try {
+          const body = await readJsonBody(req);
+          const artist = String(body?.artist || '').trim();
+          const title = String(body?.title || '').trim();
+          if (!title && !artist) {
+            return sendJson(res, 400, { ok: false, error: 'title or artist is required' });
+          }
+          const { fetchOfficialAlbumCover } = require(IMPORTER_PATH);
+          const result = await fetchOfficialAlbumCover(artist, title, '');
+          return sendJson(res, 200, { ok: true, ...result });
+        } catch (err) {
+          return sendJson(res, 500, { ok: false, error: err.message });
         }
       });
 

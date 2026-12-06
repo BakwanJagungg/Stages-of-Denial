@@ -581,9 +581,22 @@ export function initHomeView({
       sec.appendChild(head);
       sec.appendChild(row);
       frag.appendChild(sec);
+
+      const updateShelfFade = () => {
+        const hasMoreRight = row.scrollWidth - row.clientWidth - row.scrollLeft > 8;
+        row.classList.toggle('has-right-fade', hasMoreRight);
+      };
+      row.addEventListener('scroll', updateShelfFade, { passive: true });
+      requestAnimationFrame(updateShelfFade);
     });
 
     moodShelvesContainer.appendChild(frag);
+    requestAnimationFrame(() => {
+      moodShelvesContainer.querySelectorAll('.home-shelf-row').forEach((row) => {
+        const hasMoreRight = row.scrollWidth - row.clientWidth - row.scrollLeft > 8;
+        row.classList.toggle('has-right-fade', hasMoreRight);
+      });
+    });
   }
 
   function renderHomeFeeds() {
@@ -717,6 +730,9 @@ export function initHomeView({
     onOpenPlaylistImport?.();
   });
 
+  document.getElementById('navUploadFolder')?.addEventListener('click', () => setMobileSidebarOpen(false));
+  document.getElementById('navUploadMp3')?.addEventListener('click', () => setMobileSidebarOpen(false));
+
   btnOnboardingImportYtm?.addEventListener('click', () => onOpenPlaylistImport?.());
   btnSetupCuratedMedia?.addEventListener('click', handleSetupCuratedMedia);
   btnDismissOnboarding?.addEventListener('click', () => {
@@ -799,6 +815,17 @@ export function initHomeView({
       scrubbing = false;
     });
   }
+
+  window.addEventListener(
+    'resize',
+    () => {
+      moodShelvesContainer?.querySelectorAll('.home-shelf-row').forEach((row) => {
+        const hasMoreRight = row.scrollWidth - row.clientWidth - row.scrollLeft > 8;
+        row.classList.toggle('has-right-fade', hasMoreRight);
+      });
+    },
+    { passive: true }
+  );
 
   // Initial render & non-blocking media status probe
   renderHomeFeeds();

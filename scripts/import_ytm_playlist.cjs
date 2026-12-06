@@ -60,6 +60,7 @@ function parseCliArgs(argv) {
     skipCalibrate: false,
     dryRun: false,
     enrichInstalled: false,
+    repairCovers: false,
     translateLyrics: false,
     setupMedia: false,
     trackIds: [],
@@ -76,6 +77,7 @@ function parseCliArgs(argv) {
     else if (arg === '--skip-calibrate') opts.skipCalibrate = true;
     else if (arg === '--dry-run') opts.dryRun = true;
     else if (arg === '--enrich-installed') opts.enrichInstalled = true;
+    else if (arg === '--repair-covers') opts.repairCovers = true;
     else if (arg === '--translate-lyrics') opts.translateLyrics = true;
     else if (arg === '--setup-media') opts.setupMedia = true;
     else if (arg.startsWith('--track=')) {
@@ -182,6 +184,76 @@ function normalizePlaylistUrl(urlOrId) {
   return `https://music.youtube.com/playlist?list=${listId}`;
 }
 
+function extractSpotifyPlaylistId(urlOrId) {
+  const raw = String(urlOrId || '').trim();
+  if (!raw) return null;
+  const uriMatch = raw.match(/^spotify:playlist:([A-Za-z0-9]{10,36})$/i);
+  if (uriMatch) return uriMatch[1];
+  try {
+    const parsed = new URL(raw);
+    if (!/(^|\.)open\.spotify\.com$/i.test(parsed.hostname)) return null;
+    const m = parsed.pathname.match(/\/playlist\/([A-Za-z0-9]{10,36})/i);
+    if (m) return m[1];
+  } catch {}
+  return null;
+}
+
+async function inspectSpotifyPlaylist(playlistId) {
+  const embedUrl = `https://open.spotify.com/embed/playlist/${playlistId}`;
+  console.log(`[1/4] Inspecting Spotify playlist embed: ${embedUrl}`);
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 15000);
+  try {
+    const res = await fetch(embedUrl, {
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36',
+        Accept: 'text/html,application/xhtml+xml',
+      },
+      signal: ctrl.signal,
+    });
+    clearTimeout(timer);
+    if (!res.ok) {
+      throw new Error(`Gagal memuat playlist Spotify (HTTP ${res.status}). Pastikan playlist bersifat publik.`);
+    }
+    const html = await res.text();
+    const match = html.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/i);
+    if (!match) {
+      throw new Error('Metadata playlist Spotify tidak ditemukan pada halaman embed.');
+    }
+    const nextData = JSON.parse(match[1]);
+    const entity = nextData?.props?.pageProps?.state?.data?.entity;
+    if (!entity || !Array.isArray(entity.trackList)) {
+      throw new Error('Daftar lagu playlist Spotify kosong atau bersifat privat.');
+    }
+    const playlistThumb = entity.coverArt?.sources?.[0]?.url || '';
+    const entries = entity.trackList
+      .map((t, idx) => {
+        const uriParts = String(t?.uri || '').split(':');
+        const spId = uriParts[uriParts.length - 1] || `spidx${idx}`;
+        const rawTitle = String(t?.title || `Track ${idx + 1}`).replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
+        const rawArtist = String(t?.subtitle || 'Spotify Artist').replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
+        return {
+          id: `sp_${spId}`,
+          title: rawTitle,
+          artist: rawArtist,
+          duration: Math.max(0, Math.round((Number(t?.duration) || 0) / 1000)),
+          thumbnail: t?.coverArt?.sources?.[0]?.url || playlistThumb || '',
+          source: 'spotify',
+        };
+      })
+      .filter((e) => e.title);
+
+    return {
+      playlistTitle: String(entity.name || 'Spotify Playlist').replace(/\s+/g, ' ').trim(),
+      playlistUrl: `https://open.spotify.com/playlist/${playlistId}`,
+      entries,
+    };
+  } catch (err) {
+    clearTimeout(timer);
+    throw err;
+  }
+}
+
 function inspectPlaylist(playlistUrl) {
   console.log(`[1/4] Inspecting playlist: ${playlistUrl}`);
   const raw = execFileSync(
@@ -197,16 +269,52 @@ function inspectPlaylist(playlistUrl) {
 }
 
 /**
- * Load any public YouTube / YouTube Music playlist URL and persist dynamic catalog index.
+ * Load any public YouTube / YouTube Music / Spotify playlist URL and persist dynamic catalog index.
  */
-function loadPlaylistCatalog(playlistUrlInput = DEFAULT_PLAYLIST_URL) {
-  const canonicalUrl = normalizePlaylistUrl(playlistUrlInput || DEFAULT_PLAYLIST_URL);
-  if (!canonicalUrl) {
-    throw new Error('URL atau ID playlist YouTube / YTM tidak valid (pastikan mengandung parameter ?list=...)');
-  }
-
+async function loadPlaylistCatalog(playlistUrlInput = DEFAULT_PLAYLIST_URL) {
   ensureDirs();
   const tracks = fs.existsSync(TRACKS_PATH) ? JSON.parse(fs.readFileSync(TRACKS_PATH, 'utf8')) : [];
+  const spotifyId = extractSpotifyPlaylistId(playlistUrlInput);
+
+  if (spotifyId) {
+    const { playlistTitle, playlistUrl, entries } = await inspectSpotifyPlaylist(spotifyId);
+    const items = entries.map((e) => {
+      const matchedId = isDuplicateTrack(e.title, e.artist, tracks) ||
+        (tracks.find((t) => t.videoId === e.id)?.id || null);
+      return {
+        videoId: e.id,
+        title: e.title,
+        artist: e.artist,
+        slug: matchedId || slugify(e.title),
+        duration: e.duration,
+        thumbnail: e.thumbnail,
+        source: 'spotify',
+        installed: Boolean(matchedId),
+        matchedTrackId: matchedId || null,
+      };
+    });
+
+    const payload = {
+      playlistTitle: playlistTitle || 'Spotify Playlist',
+      playlistUrl,
+      source: 'spotify',
+      isDefaultPlaylist: false,
+      updatedAt: new Date().toISOString(),
+      total: items.length,
+      items,
+    };
+
+    const rawJson = JSON.stringify(payload, null, 2) + '\n';
+    fs.writeFileSync(CATALOG_PATH, rawJson, 'utf8');
+    fs.writeFileSync(PUBLIC_CATALOG_PATH, rawJson, 'utf8');
+    return payload;
+  }
+
+  const canonicalUrl = normalizePlaylistUrl(playlistUrlInput || DEFAULT_PLAYLIST_URL);
+  if (!canonicalUrl) {
+    throw new Error('URL atau ID playlist YouTube / YTM / Spotify tidak valid (gunakan URL ?list=... atau open.spotify.com/playlist/...)');
+  }
+
   const { playlistTitle, entries } = inspectPlaylist(canonicalUrl);
 
   const items = entries
@@ -224,6 +332,7 @@ function loadPlaylistCatalog(playlistUrlInput = DEFAULT_PLAYLIST_URL) {
         slug: matchedId || slugify(title),
         duration: Number(e.duration) || 0,
         thumbnail: bestThumb,
+        source: 'ytm',
         installed: Boolean(matchedId),
         matchedTrackId: matchedId || null,
       };
@@ -232,6 +341,7 @@ function loadPlaylistCatalog(playlistUrlInput = DEFAULT_PLAYLIST_URL) {
   const payload = {
     playlistTitle: playlistTitle || 'YouTube Music Playlist',
     playlistUrl: canonicalUrl,
+    source: 'ytm',
     isDefaultPlaylist: canonicalUrl === DEFAULT_PLAYLIST_URL,
     updatedAt: new Date().toISOString(),
     total: items.length,
@@ -260,6 +370,19 @@ function finalizeDownloadedCover(slug) {
   }
 }
 
+function probeImageDimensions(filePath) {
+  if (!filePath || !fs.existsSync(filePath)) return null;
+  const res = spawnSync(
+    'ffprobe',
+    ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height', '-of', 'csv=s=x:p=0', filePath],
+    { encoding: 'utf8', timeout: 8000 }
+  );
+  if (res.status !== 0) return null;
+  const m = String(res.stdout || '').trim().match(/^(\d+)x(\d+)/);
+  if (!m) return null;
+  return { width: Number(m[1]), height: Number(m[2]) };
+}
+
 async function downloadCoverFromUrl(imageUrl, slug) {
   if (!imageUrl) return false;
   try {
@@ -270,7 +393,17 @@ async function downloadCoverFromUrl(imageUrl, slug) {
     if (!res.ok) return false;
     const buf = Buffer.from(await res.arrayBuffer());
     if (buf.length < 4096) return false;
-    fs.writeFileSync(path.join(COVER_DIR, `${slug}.jpg`), buf);
+    const targetPath = path.join(COVER_DIR, `${slug}.jpg`);
+    const isJpeg = buf[0] === 0xff && buf[1] === 0xd8;
+    if (isJpeg) {
+      fs.writeFileSync(targetPath, buf);
+    } else {
+      const tmpPath = path.join(COVER_DIR, `${slug}.tmp`);
+      fs.writeFileSync(tmpPath, buf);
+      const conv = spawnSync('ffmpeg', ['-y', '-v', 'error', '-i', tmpPath, targetPath], { timeout: 20000 });
+      try { fs.unlinkSync(tmpPath); } catch {}
+      if (conv.status !== 0 || !fs.existsSync(targetPath)) return false;
+    }
     return true;
   } catch {
     return false;
@@ -317,7 +450,10 @@ async function queryItunesMetadata(term, country = '') {
       const hay = normalizeMatchKey(`${item.artistName || ''} ${item.trackName || ''}`);
       const tokens = normTerm.split(' ').filter((w) => w.length > 1);
       const hits = tokens.filter((w) => hay.includes(w)).length;
-      const score = tokens.length ? hits / tokens.length : 0;
+      let score = tokens.length ? hits / tokens.length : 0;
+      if (/\b(karaoke|tribute|instrumental|music\s*box|8-bit|ringtone|lullaby|cover\s+version)\b/i.test(`${item.artistName || ''} ${item.trackName || ''} ${item.collectionName || ''}`)) {
+        score -= 0.45;
+      }
       if (score > bestScore) {
         bestScore = score;
         best = item;
@@ -373,12 +509,70 @@ async function queryDeezerMetadata(term) {
       artist: first.artist?.name ? String(first.artist.name).trim() : null,
       title: first.title_short || first.title || null,
       year,
-      artworkUrl: first.album?.cover_big || first.album?.cover_xl || '',
+      artworkUrl: first.album?.cover_xl || first.album?.cover_big || '',
     };
   } catch {
     clearTimeout(timer);
     return null;
   }
+}
+
+/**
+ * Resolve official square album artwork URL (min 600x600 target) via iTunes Search API -> Deezer -> fallback.
+ */
+async function fetchOfficialAlbumCover(rawArtist, rawTitle, fallbackThumbUrl = '') {
+  const cArtist = cleanMetadataQueryPart(rawArtist);
+  const cTitle = cleanMetadataQueryPart(rawTitle);
+  const altTitle = cleanMetadataQueryPart(rawTitle, false);
+  const queries = Array.from(
+    new Set(
+      [
+        `${cArtist} ${cTitle}`.trim(),
+        `${altTitle} ${cArtist}`.trim(),
+        cTitle,
+        altTitle,
+      ].filter((q) => q && q.length >= 2)
+    )
+  );
+
+  for (const q of queries) {
+    for (const country of ['id', 'jp', '']) {
+      const itRes = await queryItunesMetadata(q, country);
+      if (itRes?.artworkUrl) {
+        return {
+          artworkUrl: itRes.artworkUrl,
+          source: `itunes${country ? `-${country}` : ''}`,
+          genre: itRes.genre || null,
+          artist: itRes.artist || null,
+          title: itRes.title || null,
+          year: itRes.year || null,
+        };
+      }
+    }
+  }
+
+  for (const q of queries) {
+    const dzRes = await queryDeezerMetadata(q);
+    if (dzRes?.artworkUrl) {
+      return {
+        artworkUrl: dzRes.artworkUrl,
+        source: 'deezer',
+        genre: dzRes.genre || null,
+        artist: dzRes.artist || null,
+        title: dzRes.title || null,
+        year: dzRes.year || null,
+      };
+    }
+  }
+
+  return {
+    artworkUrl: fallbackThumbUrl || '',
+    source: fallbackThumbUrl ? 'fallback' : 'none',
+    genre: null,
+    artist: null,
+    title: null,
+    year: null,
+  };
 }
 
 /**
@@ -916,12 +1110,26 @@ async function importSinglePlaylistTrack({
   tracks,
   downloadVideo = true,
   colorIndex = 0,
+  source = 'ytm',
+  fallbackThumb = '',
   onStepProgress = null,
 }) {
   let effectiveVideoId = videoId;
+  const isSpotifySource = source === 'spotify' || String(videoId).startsWith('sp_');
   let slug = slugSeed || slugify(title);
   if (existingIds.has(slug)) slug = `${slug}-${slugify(artist)}`.slice(0, 56);
   if (existingIds.has(slug)) slug = `${slug}-${effectiveVideoId.slice(0, 5).toLowerCase()}`;
+
+  if (isSpotifySource) {
+    if (onStepProgress) {
+      onStepProgress({ stage: 'resolving', trackPct: 4, detail: `Mencocokkan Official Full Audio untuk Spotify: ${title}...` });
+    }
+    const matched = findOfficialFullAudioVideoId(artist, title);
+    if (!matched?.videoId) {
+      return { ok: false, reason: `Official Full Audio untuk "${title}" tidak ditemukan` };
+    }
+    effectiveVideoId = matched.videoId;
+  }
 
   // Reuse pre-downloaded non-empty MP3 on disk if present, otherwise download cleanly with live progress
   let mp3Path = path.join(AUDIO_DIR, `${slug}.mp3`);
@@ -975,8 +1183,11 @@ async function importSinglePlaylistTrack({
   const finalTitle = apiMeta?.title || title;
   const finalArtist = apiMeta?.artist || artist;
   const finalYear = apiMeta?.year || String(new Date().getFullYear());
-  if (apiMeta?.artworkUrl) {
-    const downloadedHiRes = await downloadCoverFromUrl(apiMeta.artworkUrl, slug);
+  const coverLookup = apiMeta?.artworkUrl
+    ? { artworkUrl: apiMeta.artworkUrl }
+    : await fetchOfficialAlbumCover(finalArtist, finalTitle, fallbackThumb);
+  if (coverLookup?.artworkUrl) {
+    const downloadedHiRes = await downloadCoverFromUrl(coverLookup.artworkUrl, slug);
     if (downloadedHiRes) hasCover = true;
   }
 
@@ -1012,7 +1223,7 @@ async function importSinglePlaylistTrack({
     description:
       lyricMode === 'instrumental'
         ? `${finalTitle} oleh ${finalArtist} — Mode Instrumental Aurora.`
-        : `${finalTitle} oleh ${finalArtist} (${resolvedGenre}) — Diimpor dari YouTube / YTM Playlist.`,
+        : `${finalTitle} oleh ${finalArtist} (${resolvedGenre}) — Diimpor dari ${isSpotifySource ? 'Spotify' : 'YouTube / YTM'} Playlist.`,
     acts: buildTrackActs(finalTitle, finalArtist, durationSec, palette),
   };
 
@@ -1071,14 +1282,14 @@ async function importSelectedTracks({ videoIds = [], audioOnly = false, onProgre
     const videoId = String(rawId || '').trim();
     const index = i + 1;
 
-    if (!/^[a-zA-Z0-9_-]{6,20}$/.test(videoId)) {
+    if (!/^(sp_[a-zA-Z0-9_-]{4,40}|[a-zA-Z0-9_-]{6,20})$/.test(videoId)) {
       skipped.push({ videoId, reason: 'Invalid videoId' });
       continue;
     }
 
     const catEntry = catalogByVideoId.get(videoId);
     const title = catEntry?.title || `Track ${videoId}`;
-    const artist = catEntry?.artist || 'YouTube Music';
+    const artist = catEntry?.artist || (catEntry?.source === 'spotify' ? 'Spotify Artist' : 'YouTube Music');
 
     const emit = (trackPct, stage, message) => {
       if (typeof onProgress !== 'function') return;
@@ -1105,6 +1316,8 @@ async function importSelectedTracks({ videoIds = [], audioOnly = false, onProgre
       tracks,
       downloadVideo: !audioOnly,
       colorIndex: tracks.length,
+      source: catEntry?.source || 'ytm',
+      fallbackThumb: catEntry?.thumbnail || '',
       onStepProgress: ({ stage, trackPct, detail }) => {
         emit(trackPct, stage, `[${index}/${total}] ${detail}`);
       },
@@ -1281,6 +1494,85 @@ async function enrichInstalledTracks() {
   return updated;
 }
 
+/**
+ * Repair / upgrade track covers that are missing, placeholder-small, or non-square widescreen frames
+ * into official square album covers (600x600+) via iTunes Search API / Deezer API.
+ */
+async function repairAllTrackCovers() {
+  ensureDirs();
+  const tracks = JSON.parse(fs.readFileSync(TRACKS_PATH, 'utf8'));
+  const results = [];
+  let changedJson = false;
+
+  for (const t of tracks) {
+    const slug = t.id;
+    const targetCoverPath = path.join(COVER_DIR, `${slug}.jpg`);
+    const currentRel = String(t.coverSrc || '').replace(/^\/+/, '');
+    const currentAbs = currentRel ? path.join(ROOT, 'public', currentRel) : targetCoverPath;
+    const probeTarget = fs.existsSync(targetCoverPath) ? targetCoverPath : currentAbs;
+
+    const exists = fs.existsSync(probeTarget);
+    const size = exists ? fs.statSync(probeTarget).size : 0;
+    const dims = exists ? probeImageDimensions(probeTarget) : null;
+    const isSquareHiRes =
+      exists &&
+      size >= 4096 &&
+      dims &&
+      dims.width >= 500 &&
+      dims.height >= 500 &&
+      Math.abs(dims.width - dims.height) <= 20;
+
+    if (isSquareHiRes) {
+      if (t.coverSrc !== `/assets/covers/${slug}.jpg` && fs.existsSync(targetCoverPath)) {
+        t.coverSrc = `/assets/covers/${slug}.jpg`;
+        changedJson = true;
+      }
+      results.push({
+        id: slug,
+        title: t.title,
+        before: `${dims.width}x${dims.height}`,
+        after: `${dims.width}x${dims.height}`,
+        source: 'cached-square',
+        status: 'kept',
+      });
+      continue;
+    }
+
+    const coverRes = await fetchOfficialAlbumCover(t.artist, t.title, '');
+    if (coverRes?.artworkUrl) {
+      const ok = await downloadCoverFromUrl(coverRes.artworkUrl, slug);
+      const afterDims = ok ? probeImageDimensions(targetCoverPath) : null;
+      if (ok && afterDims && afterDims.width >= 400 && Math.abs(afterDims.width - afterDims.height) <= 25) {
+        t.coverSrc = `/assets/covers/${slug}.jpg`;
+        changedJson = true;
+        results.push({
+          id: slug,
+          title: t.title,
+          before: dims ? `${dims.width}x${dims.height}` : 'missing',
+          after: `${afterDims.width}x${afterDims.height}`,
+          source: coverRes.source,
+          status: 'upgraded',
+        });
+        continue;
+      }
+    }
+
+    results.push({
+      id: slug,
+      title: t.title,
+      before: dims ? `${dims.width}x${dims.height}` : 'missing',
+      after: dims ? `${dims.width}x${dims.height}` : 'missing',
+      source: coverRes?.source || 'none',
+      status: 'unchanged',
+    });
+  }
+
+  if (changedJson) {
+    fs.writeFileSync(TRACKS_PATH, JSON.stringify(tracks, null, 2) + '\n', 'utf8');
+  }
+  return results;
+}
+
 function stripHtmlTags(text) {
   return String(text || '')
     .replace(/<[^>]*>/g, '')
@@ -1402,6 +1694,15 @@ async function main() {
     console.log('[TRANSLATE] Enriching non-Indonesian lyrics with Indonesian translation subtitles...');
     const res = await enrichTrackLyricsTranslations(opts.trackIds);
     console.table(res);
+    return;
+  }
+
+  if (opts.repairCovers) {
+    console.log('[REPAIR:COVERS] Checking & upgrading non-square/missing track covers to official 600x600 artwork...');
+    const res = await repairAllTrackCovers();
+    console.table(res);
+    const upgraded = res.filter((r) => r.status === 'upgraded').length;
+    console.log(`[REPAIR:COVERS] Upgraded ${upgraded} of ${res.length} track covers.`);
     return;
   }
 
@@ -1860,11 +2161,15 @@ module.exports = {
   isDuplicateTrack,
   slugify,
   extractPlaylistId,
+  extractSpotifyPlaylistId,
+  inspectSpotifyPlaylist,
   normalizePlaylistUrl,
   loadPlaylistCatalog,
   importSelectedTracks,
   deleteInstalledTrack,
   lookupTrackMetadataApi,
+  fetchOfficialAlbumCover,
+  repairAllTrackCovers,
   enrichInstalledTracks,
   enrichTrackLyricsTranslations,
   detectAndTranslateSubtitles,
