@@ -5,16 +5,16 @@
  */
 import { hexToRgba, SOFT_IVORY } from './common.js';
 
-const RAIN_DROP_COUNT = 64;
+const RAIN_DROP_COUNT = 84;
 const rainPool = Array.from({ length: RAIN_DROP_COUNT }, (_, idx) => {
-  const depth = idx % 2 === 0 ? 0.6 : 1.0;
+  const depth = idx % 2 === 0 ? 0.65 : 1.0;
   return {
     x: Math.random() * 1920,
     y: Math.random() * 1080,
-    speed: (12 + Math.random() * 16) * depth,
-    len: (14 + Math.random() * 26) * depth,
+    speed: (13 + Math.random() * 17) * depth,
+    len: (18 + Math.random() * 32) * depth,
     wind: (3.2 + Math.random() * 2.8) * depth,
-    alpha: (0.16 + Math.random() * 0.32) * depth,
+    alpha: (0.24 + Math.random() * 0.4) * depth,
     depth,
   };
 });
@@ -69,16 +69,16 @@ export function renderRainMistScene(ctx, width, height, params) {
     mistBaseY,
     width * 0.56
   );
-  const mistAlpha = 0.12 + smoothMid * 0.08 + smoothVocal * 0.06;
+  const mistAlpha = 0.17 + smoothMid * 0.1 + smoothVocal * 0.08;
   mistGrad.addColorStop(0, hexToRgba(activeAccentCold || '#68B2D6', mistAlpha));
-  mistGrad.addColorStop(0.5, hexToRgba(activeAccentPrimary, mistAlpha * 0.5));
+  mistGrad.addColorStop(0.5, hexToRgba(activeAccentPrimary, mistAlpha * 0.55));
   mistGrad.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = mistGrad;
   ctx.fillRect(0, height * 0.45, width, height * 0.55);
 
-  // 2b. 2-Depth Slanted Rain Streaks
+  // 2b. 2-Depth Slanted Rain Streaks (+30% visibility)
   const rainSpeedMult = Math.max(0.4, (1 + smoothBass * 0.4) * (motionScale || 0.35) * dtNorm);
-  ctx.lineWidth = 1.1;
+  ctx.lineWidth = 1.45;
   for (let i = 0; i < RAIN_DROP_COUNT; i++) {
     const r = rainPool[i];
     r.y += r.speed * rainSpeedMult;
@@ -91,7 +91,7 @@ export function renderRainMistScene(ctx, width, height, params) {
       r.x = -50;
     }
 
-    ctx.strokeStyle = hexToRgba(activeAccentCold || '#94A3B8', r.alpha * (0.8 + smoothTreble * 0.4));
+    ctx.strokeStyle = hexToRgba(activeAccentCold || '#94A3B8', Math.min(0.82, r.alpha * (0.95 + smoothTreble * 0.45)));
     ctx.beginPath();
     ctx.moveTo(r.x, r.y);
     ctx.lineTo(r.x - r.wind * 1.8, r.y - r.len);
@@ -108,8 +108,8 @@ export function renderRainMistScene(ctx, width, height, params) {
       rip.x = Math.random() * width;
     }
     const ripFade = Math.max(0, 1 - rip.r / rip.maxR);
-    ctx.strokeStyle = hexToRgba(activeAccentCold || '#94A3B8', rip.alpha * ripFade * 0.4);
-    ctx.lineWidth = 0.9;
+    ctx.strokeStyle = hexToRgba(activeAccentCold || '#94A3B8', rip.alpha * ripFade * 0.58);
+    ctx.lineWidth = 1.2;
     ctx.beginPath();
     ctx.ellipse(rip.x, puddleY, rip.r * 2.4, rip.r * 0.65, 0, 0, Math.PI * 2);
     ctx.stroke();
@@ -126,10 +126,10 @@ export function renderRainMistScene(ctx, width, height, params) {
     if (b.x < -20) b.x = width + 20;
     if (b.x > width + 20) b.x = -20;
 
-    const r = Math.max(4, b.radius * (1.6 + smoothVocal * 0.3));
+    const r = Math.max(4, b.radius * (1.7 + smoothVocal * 0.35));
     const lampGrad = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, r);
-    lampGrad.addColorStop(0, hexToRgba(activeAccentSecondary || '#E6B86A', 0.24));
-    lampGrad.addColorStop(0.6, hexToRgba(activeAccentPrimary, 0.1));
+    lampGrad.addColorStop(0, hexToRgba(activeAccentSecondary || '#E6B86A', 0.32));
+    lampGrad.addColorStop(0.6, hexToRgba(activeAccentPrimary, 0.14));
     lampGrad.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = lampGrad;
     ctx.beginPath();

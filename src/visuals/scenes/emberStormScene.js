@@ -5,14 +5,14 @@
  */
 import { hexToRgba, SOFT_IVORY } from './common.js';
 
-const EMBER_COUNT = 48;
+const EMBER_COUNT = 64;
 const emberPool = Array.from({ length: EMBER_COUNT }, () => ({
   x: Math.random() * 1920,
   y: Math.random() * 1080,
   vx: (Math.random() - 0.5) * 1.4,
-  vy: -1.2 - Math.random() * 3.4,
-  size: 1.5 + Math.random() * 3.2,
-  alpha: 0.35 + Math.random() * 0.55,
+  vy: -1.3 - Math.random() * 3.5,
+  size: 2.0 + Math.random() * 4.1,
+  alpha: 0.48 + Math.random() * 0.48,
   swaySpeed: 1.2 + Math.random() * 2.2,
   swayPhase: Math.random() * Math.PI * 2,
   heat: Math.random(),
@@ -48,11 +48,11 @@ export function renderEmberStormScene(ctx, width, height, params) {
   const cx = width * 0.5;
   const cy = height * 0.52;
 
-  // 3a. Moody Storm Atmospheric Glow
-  const stormPulse = Math.sin(time * 0.6) * 0.05 + smoothBass * (isClimax ? 0.28 : 0.16);
-  const stormGrad = ctx.createRadialGradient(cx, cy, 10, cx, cy, width * 0.54);
-  stormGrad.addColorStop(0, hexToRgba(activeAccentPrimary, 0.16 + stormPulse));
-  stormGrad.addColorStop(0.55, hexToRgba(activeAccentSecondary || '#D98A5C', 0.08 + stormPulse * 0.5));
+  // 3a. Moody Storm Atmospheric Glow (+30% presence without glaring over lyrics)
+  const stormPulse = Math.sin(time * 0.6) * 0.06 + smoothBass * (isClimax ? 0.34 : 0.21);
+  const stormGrad = ctx.createRadialGradient(cx, cy, 10, cx, cy, width * 0.58);
+  stormGrad.addColorStop(0, hexToRgba(activeAccentPrimary, 0.22 + stormPulse));
+  stormGrad.addColorStop(0.55, hexToRgba(activeAccentSecondary || '#D98A5C', 0.12 + stormPulse * 0.55));
   stormGrad.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = stormGrad;
   ctx.fillRect(0, 0, width, height);
@@ -71,32 +71,32 @@ export function renderEmberStormScene(ctx, width, height, params) {
     if (e.x > width + 20) e.x = -20;
 
     const emberColor = e.heat > 0.6 ? '#FEF08A' : e.heat > 0.3 ? '#F59E0B' : '#E11D48';
-    const emberAlpha = Math.min(0.9, e.alpha * (0.8 + smoothBass * 0.5));
-    const r = e.size * (1 + smoothBass * 0.4);
+    const emberAlpha = Math.min(0.96, e.alpha * (0.92 + smoothBass * 0.45));
+    const r = e.size * (1.08 + smoothBass * 0.42);
 
     ctx.fillStyle = hexToRgba(emberColor, emberAlpha);
     ctx.beginPath();
     ctx.arc(e.x, e.y, r, 0, Math.PI * 2);
     ctx.fill();
 
-    if (e.heat > 0.4) {
-      ctx.fillStyle = hexToRgba(SOFT_IVORY, emberAlpha * 0.8);
+    if (e.heat > 0.35) {
+      ctx.fillStyle = hexToRgba(SOFT_IVORY, emberAlpha * 0.85);
       ctx.beginPath();
-      ctx.arc(e.x, e.y, r * 0.45, 0, Math.PI * 2);
+      ctx.arc(e.x, e.y, r * 0.48, 0, Math.PI * 2);
       ctx.fill();
     }
   }
 
   // 3c. Kinetic Shockwaves
   const pace = Number(livePaceFactor) || 1.0;
-  if (smoothBass > 0.42 && time - lastShockwaveTime > 0.75) {
+  if (smoothBass > 0.36 && time - lastShockwaveTime > 0.72) {
     lastShockwaveTime = time;
     for (let i = 0; i < SHOCKWAVE_COUNT; i++) {
       if (!shockwavePool[i].active) {
         shockwavePool[i].active = true;
         shockwavePool[i].r = 20;
-        shockwavePool[i].maxR = Math.min(width, height) * (0.42 + smoothBass * 0.3);
-        shockwavePool[i].alpha = 0.28 + smoothBass * 0.22;
+        shockwavePool[i].maxR = Math.min(width, height) * (0.44 + smoothBass * 0.32);
+        shockwavePool[i].alpha = 0.36 + smoothBass * 0.26;
         break;
       }
     }
@@ -112,7 +112,7 @@ export function renderEmberStormScene(ctx, width, height, params) {
       continue;
     }
     const alpha = sw.alpha * (1 - prog);
-    ctx.lineWidth = Math.max(1, 2.5 * (1 - prog));
+    ctx.lineWidth = Math.max(1.2, 3.2 * (1 - prog));
     ctx.strokeStyle = hexToRgba(activeAccentPrimary, alpha);
     ctx.beginPath();
     ctx.arc(cx, cy, sw.r, 0, Math.PI * 2);

@@ -16,17 +16,17 @@ Pemutar musik web dengan beranda bergaya Spotify / YouTube Music dan mode panggu
 ## Preview Tampilan
 
 ### 1. Beranda Koleksi (Gaya Spotify / YouTube Music)
-Tampilan awal saat aplikasi dibuka. Ada sidebar navigasi dan filter cepat (suasana & genre), banner panduan untuk pengguna baru, rak Pilihan Cepat, rak album berdasarkan suasana, serta pemutar bawah 84px yang tetap aktif saat berpindah halaman.
+Tampilan awal saat aplikasi dibuka. Dilengkapi sidebar navigasi dan filter cepat (suasana dan genre), bilah status audio kurasi yang ringkas saat lagu lokal sudah siap, rak Pilihan Cepat, rak album suasana dengan tombol geser kiri/kanan, pemutar bawah 84px, serta navigasi cepat 4 ikon di layar ponsel.
 
 ![Beranda Spotify YTM](docs/screenshots/01-home-spotify-ytm.png)
 
 ### 2. Panggung Sinema Default: Editorial Silk
-Begitu lagu diklik dari Beranda, tampilan masuk ke mode panggung penuh dengan pita sutra aurora lembut, cincin orbital tipis, dan karaoke kata per kata. Tombol **← Beranda** di kiri atas mengembalikan Anda ke daftar lagu tanpa memutus audio.
+Begitu lagu diputar, tampilan beralih ke panggung penuh dengan pita sutra aurora lembut, cincin orbital tipis, kartu sampul album kaca mengambang di kiri bawah (*Floating Album Card*) dengan pendaran warna adaptif, serta lirik karaoke kata per kata. Kontrol atas otomatis meredup setelah kursor diam 3,5 detik dan kembali saat digerakkan.
 
 ![Default Editorial Silk](docs/screenshots/01-default-editorial-silk.png)
 
 ### 3. Variasi Panggung 2D & Studio HUD
-Tersedia 18 pilihan panggung visual 2D yang bisa diganti kapan saja lewat tab **Visual 2D** di Studio HUD atau tombol acak panggung.
+Tersedia 18 pilihan panggung visual 2D opsional yang bisa diganti kapan saja lewat tab **Visual 2D** di Studio HUD atau tombol acak panggung.
 
 | Ember Storm (Babak Klimaks) | Celestial Drift (Rasi Bintang) |
 | :---: | :---: |
@@ -78,9 +78,10 @@ Anda punya 3 cara untuk mengisi dan memutar musik:
 
 ## Fitur Utama
 
-- **Dual Mode (Beranda & Panggung Sinema):** Jelajahi koleksi lewat sidebar, pencarian, filter mood, dan rak album, lalu masuk ke panggung layar penuh kapan saja lewat tombol `Panggung Sinema` atau tombol `H`.
+- **Beranda Hybrid & Panggung Sinema:** Jelajahi koleksi lewat sidebar, pencarian, filter mood, tombol geser rak album, navigasi cepat mobile, dan masuk ke panggung layar penuh lewat tombol `Panggung Sinema` atau `H`.
+- **Floating Glass Album Card & Auto-Fade HUD:** Kartu sampul kompak di pojok kiri bawah menampilkan sampul lagu, judul, artis, dan babak aktif dengan pendaran warna sampul (otomatis meredup pada mode Pure Viz). Kontrol HUD atas otomatis meredup saat kursor diam 3,5 detik agar visual dan lirik bebas gangguan.
 - **Audio Engine Web Audio API:** 5 mode DSP ruang akustik (Auto-Adaptif, Studio Master, Midnight Lo-Fi, 8D Spatial HRTF, Cathedral Hall 2.4s, Warm Vinyl), kontrol kecepatan 0.85x sampai 1.15x, A-B Loop, dan Sleep Timer.
-- **Karaoke 50ms & Tap-to-Sync Studio:** Lirik kata per kata dengan terjemahan opsional, penggeser offset langsung (`±0.05s`), pencarian lirik LRCLIB, dan editor Tap-to-Sync di browser untuk membuat file `.lrc` / `.json`.
+- **Karaoke 50ms & Tap-to-Sync Studio:** Lirik kata per kata dengan terjemahan opsional, penggeser offset langsung (`±0.05s`), pencarian lirik LRCLIB, dan editor Tap-to-Sync di browser untuk membuat file `.lrc` atau `.json`.
 - **Live Disk Streaming:** Saat berjalan di `npm run dev`, server lokal melayani file media baru langsung dari disk dengan dukungan HTTP Range (206) untuk seeking instan.
 - **Ekspor Quote Card PNG:** Simpan atau salin kutipan lirik yang sedang aktif ke format 9:16 (Story) atau 1:1 (Feed).
 

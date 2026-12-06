@@ -91,6 +91,10 @@ const btnCloseLyricDrawerEl = document.getElementById('btnCloseLyricDrawer');
 const hudLoopRangeEl = document.getElementById('hudLoopRange');
 const btnClearLoopEl = document.getElementById('btnClearLoop');
 const hudLoopLabelEl = document.getElementById('hudLoopLabel');
+const stageAlbumCoverEl = document.getElementById('stageAlbumCover');
+const stageAlbumTitleEl = document.getElementById('stageAlbumTitle');
+const stageAlbumArtistEl = document.getElementById('stageAlbumArtist');
+const stageAlbumActEl = document.getElementById('stageAlbumAct');
 const chapterStepBtns = Array.from(document.querySelectorAll('.chapter-step[data-act]'));
 
 let drawerRowEls = [];
@@ -411,7 +415,23 @@ export function setActiveTrack(track) {
   const outroBadgeEl = document.getElementById('outroTrackBadge');
   if (outroBadgeEl) outroBadgeEl.textContent = track.genre || 'Music';
   const outroCoverEl = document.getElementById('outroCoverImg');
-  if (outroCoverEl) outroCoverEl.src = track.coverSrc || '/assets/covers/penyangkalan.webp';
+  if (outroCoverEl) {
+    outroCoverEl.onerror = () => {
+      outroCoverEl.onerror = null;
+      outroCoverEl.src = '/assets/covers/penyangkalan.jpg';
+    };
+    outroCoverEl.src = track.coverSrc || '/assets/covers/penyangkalan.jpg';
+  }
+
+  if (stageAlbumTitleEl) stageAlbumTitleEl.textContent = track.title || 'Stages of Denial';
+  if (stageAlbumArtistEl) stageAlbumArtistEl.textContent = track.artist || 'Artis';
+  if (stageAlbumCoverEl) {
+    stageAlbumCoverEl.onerror = () => {
+      stageAlbumCoverEl.onerror = null;
+      stageAlbumCoverEl.src = '/assets/covers/penyangkalan.jpg';
+    };
+    stageAlbumCoverEl.src = track.coverSrc || `/assets/covers/${track.id}.jpg`;
+  }
 
   if (track.acts && track.acts.length > 0) {
     setDynamicActTimings(track.acts);
@@ -472,10 +492,12 @@ function updateAutoScrollCountdownUi(nowMs) {
 let lastUserActivityTime = performance.now();
 function markUserActive() {
   lastUserActivityTime = performance.now();
+  document.body.classList.remove('stage-hud-idle');
 }
 window.addEventListener('mousemove', markUserActive, { passive: true });
 window.addEventListener('mousedown', markUserActive, { passive: true });
 window.addEventListener('touchstart', markUserActive, { passive: true });
+window.addEventListener('keydown', markUserActive, { passive: true });
 
 /** Check if an event target belongs to home shell, studio popover, lyric drawer, or interactive modals */
 export function isWithinScrollableOverlay(target) {
@@ -502,15 +524,30 @@ function handleUserScroll(e) {
   }, 4000);
 }
 
-// Capture-phase stop propagation for wheel/touch inside overlays to prevent Lenis background scroll
+// Capture-phase stop propagation for wheel/touch inside overlays to prevent Lenis & native background scroll
 window.addEventListener(
   'wheel',
   (e) => {
-    if (isWithinScrollableOverlay(e.target)) {
-      e.stopPropagation();
+    if (!isWithinScrollableOverlay(e.target)) return;
+    e.stopPropagation();
+
+    const scroller = e.target.closest?.(
+      '#homeMain, #homeSidebar, .studio-tab-panel, .lyric-drawer-list, .tracks-grid, .tap-sync-panel, .lyric-search-results'
+    );
+    if (!scroller) {
+      e.preventDefault();
+      return;
+    }
+    const maxTop = scroller.scrollHeight - scroller.clientHeight;
+    if (maxTop <= 1) {
+      e.preventDefault();
+      return;
+    }
+    if ((e.deltaY < 0 && scroller.scrollTop <= 0) || (e.deltaY > 0 && scroller.scrollTop >= maxTop - 1)) {
+      e.preventDefault();
     }
   },
-  { capture: true, passive: true }
+  { capture: true, passive: false }
 );
 
 window.addEventListener(
@@ -667,6 +704,9 @@ export function activateSection(id) {
     const isCurrent = btn.dataset.act === id;
     btn.classList.toggle('active', isCurrent);
     btn.setAttribute('aria-current', isCurrent ? 'step' : 'false');
+    if (isCurrent && stageAlbumActEl) {
+      stageAlbumActEl.textContent = btn.textContent.trim();
+    }
   });
 
   setVisualMode(cfg.visualMode);
@@ -812,9 +852,11 @@ function syncLoop() {
     const isModalOpen = isHomeView || isGatewayOpen || isStudioOpen || isDrawerOpen || isTapSyncOpen || isLyricSearchOpen;
 
     const shouldLetterbox = (isClimax || isCinemaIdle) && !isUserInteracting && !isModalOpen;
+    const shouldAutoFadeHud = !isHomeView && isAudioPlaying() && !isModalOpen && !isUserInteracting && isCinemaIdle;
     document.body.classList.toggle('letterbox-engaged', shouldLetterbox);
     document.body.classList.toggle('cinema-letterbox-active', shouldLetterbox);
     document.body.classList.toggle('cinema-idle-mode', shouldLetterbox && isCinemaIdle);
+    document.body.classList.toggle('stage-hud-idle', shouldAutoFadeHud);
 
     if (upNextSyncCb) {
       upNextSyncCb({ effectiveTime, duration, activeTrackId: activeTrack.id });

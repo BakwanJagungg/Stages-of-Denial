@@ -24,6 +24,18 @@
     <span>Beranda</span>
   </button>
 
+  <!-- Floating Glass Album Card (Cinema Stage Bottom-Left Identity) -->
+  <aside id="stageAlbumCard" class="stage-album-card" aria-label="Lagu yang sedang diputar">
+    <div class="stage-album-cover-wrap">
+      <img id="stageAlbumCover" class="stage-album-cover" src="/assets/covers/penyangkalan.jpg" alt="" width="56" height="56">
+    </div>
+    <div class="stage-album-info">
+      <div id="stageAlbumAct" class="stage-album-act">BABAK I · VERSE</div>
+      <div id="stageAlbumTitle" class="stage-album-title">Penyangkalan</div>
+      <div id="stageAlbumArtist" class="stage-album-artist">for Revenge</div>
+    </div>
+  </aside>
+
   <!-- Hybrid Spotify / YouTube Music Home View (Default Startup View) -->
   <div id="homeShell" class="home-shell" data-lenis-prevent aria-label="Beranda Koleksi Musik">
     <div id="homeSidebarBackdrop" class="home-sidebar-backdrop" hidden></div>
@@ -208,6 +220,26 @@
         </button>
       </div>
     </footer>
+
+    <!-- Compact Mobile Bottom Navigation Bar (< 768px) -->
+    <nav id="homeMobileNav" class="home-mobile-nav" aria-label="Navigasi Cepat Mobile">
+      <button type="button" id="mobNavHome" class="home-mobile-nav-btn active" aria-current="page">
+        <span class="home-mobile-nav-ico" aria-hidden="true">🏠</span>
+        <span>Beranda</span>
+      </button>
+      <button type="button" id="mobNavStage" class="home-mobile-nav-btn">
+        <span class="home-mobile-nav-ico" aria-hidden="true">🎬</span>
+        <span>Panggung</span>
+      </button>
+      <button type="button" id="mobNavStudio" class="home-mobile-nav-btn">
+        <span class="home-mobile-nav-ico" aria-hidden="true">🎛️</span>
+        <span>Studio</span>
+      </button>
+      <label for="audioFileInput" id="mobNavUpload" class="home-mobile-nav-btn" role="button" tabindex="0">
+        <span class="home-mobile-nav-ico" aria-hidden="true">📤</span>
+        <span>Unggah</span>
+      </label>
+    </nav>
   </div>
 
   <!-- Cinematic Transition Light Leak Overlay -->

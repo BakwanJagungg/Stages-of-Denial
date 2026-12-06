@@ -8,7 +8,7 @@
  * - Live NDJSON Streaming Progress Bar for `POST /api/import-selected-tracks`
  */
 
-import { formatLoopSec, showToast, updateSignalStatusUi } from './studioHud.js';
+import { formatLoopSec, showToast, hideToast, updateSignalStatusUi } from './studioHud.js';
 import { getLyricSignalStatus } from '../scroll/scrollyDirector.js';
 import { generateDynamicTrackPalette } from '../visuals/canvasVisualizer.js';
 import { enhanceGenreSelect } from './customSelect.js';
@@ -175,6 +175,8 @@ export function initJukeboxModal({
     if (!overlay) return;
     overlay.classList.toggle('hidden', !isOpen);
     overlay.setAttribute('aria-hidden', String(!isOpen));
+    document.body.classList.toggle('jukebox-modal-open', isOpen);
+    if (isOpen) hideToast();
 
     const bgTargets = [audioHudEl, kineticStageEl, storyMainEl];
     bgTargets.forEach((el) => {

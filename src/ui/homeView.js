@@ -93,6 +93,9 @@ export function initHomeView({
   const navStage = document.getElementById('navStage');
   const navTapSync = document.getElementById('navTapSync');
   const navImportYtm = document.getElementById('navImportYtm');
+  const mobNavHome = document.getElementById('mobNavHome');
+  const mobNavStage = document.getElementById('mobNavStage');
+  const mobNavStudio = document.getElementById('mobNavStudio');
 
   const homeSidebarMoods = document.getElementById('homeSidebarMoods');
   const homeSidebarGenres = document.getElementById('homeSidebarGenres');
@@ -102,6 +105,7 @@ export function initHomeView({
   const btnHomeResetFilters = document.getElementById('btnHomeResetFilters');
 
   const onboardingBanner = document.getElementById('homeOnboardingBanner');
+  const onboardingTitle = onboardingBanner?.querySelector('.home-onboarding-title') || null;
   const onboardingDesc = document.getElementById('homeOnboardingDesc');
   const btnDismissOnboarding = document.getElementById('btnDismissOnboarding');
   const btnOnboardingImportYtm = document.getElementById('btnOnboardingImportYtm');
@@ -165,6 +169,10 @@ export function initHomeView({
     if (homeShell) homeShell.setAttribute('aria-hidden', 'false');
     navHome?.classList.add('active');
     navStage?.classList.remove('active');
+    mobNavHome?.classList.add('active');
+    mobNavHome?.setAttribute('aria-current', 'page');
+    mobNavStage?.classList.remove('active');
+    mobNavStage?.removeAttribute('aria-current');
     renderHomeFeeds();
     syncTrackUi(getActiveTrack?.());
   }
@@ -177,6 +185,10 @@ export function initHomeView({
     if (homeShell) homeShell.setAttribute('aria-hidden', 'true');
     navHome?.classList.remove('active');
     navStage?.classList.add('active');
+    mobNavHome?.classList.remove('active');
+    mobNavHome?.removeAttribute('aria-current');
+    mobNavStage?.classList.add('active');
+    mobNavStage?.setAttribute('aria-current', 'page');
     onOpenStage?.();
   }
 
@@ -188,23 +200,35 @@ export function initHomeView({
 
   function updateOnboardingVisibility() {
     if (!onboardingBanner) return;
+    const allCuratedReady = curatedTotalCount > 0 && curatedReadyCount >= curatedTotalCount;
+
     if (onboardingForced !== null) {
       onboardingBanner.hidden = !onboardingForced;
-      return;
+      onboardingBanner.classList.toggle('compact-onboarding-bar', Boolean(onboardingForced && allCuratedReady));
+    } else {
+      onboardingBanner.hidden = onboardingDismissed;
+      onboardingBanner.classList.toggle('compact-onboarding-bar', allCuratedReady);
     }
-    const missingCurated = curatedTotalCount > 0 && curatedReadyCount < curatedTotalCount;
-    onboardingBanner.hidden = onboardingDismissed || !missingCurated;
+
+    if (onboardingTitle) {
+      onboardingTitle.textContent = allCuratedReady
+        ? `Audio Lokal Siap (${curatedReadyCount}/${curatedTotalCount} Lagu Kurasi)`
+        : 'Siapkan Audio Lokal untuk Pengalaman Penuh';
+    }
 
     if (onboardingDesc) {
-      if (!localServerAvailable) {
+      if (!localServerAvailable && !allCuratedReady) {
         onboardingDesc.textContent =
           'Mode web statis aktif (tanpa file MP3 bawaan). Unggah atau drag & drop file MP3 langsung di browser, atau jalankan `npm run setup:media` setelah git clone di lokal.';
       } else if (curatedReadyCount === 0) {
         onboardingDesc.textContent =
           `Audio lokal belum tersedia (0/${curatedTotalCount} lagu kurasi). Unggah MP3 sendiri, impor playlist YTM, atau lengkapi 14 lagu kurasi dalam satu klik.`;
-      } else {
+      } else if (!allCuratedReady) {
         onboardingDesc.textContent =
           `${curatedReadyCount} dari ${curatedTotalCount} lagu kurasi sudah siap di lokal. Lengkapi sisanya atau tambahkan lagu dari playlist YouTube Music.`;
+      } else {
+        onboardingDesc.textContent =
+          'Seluruh audio lagu kurasi utama siap diputar. Unggah MP3 tambahan atau impor playlist YTM kapan saja.';
       }
     }
   }
@@ -485,11 +509,22 @@ export function initHomeView({
           <h2 class="home-section-title">${escapeHtml(shelf.title)}</h2>
           <p class="home-section-sub">${escapeHtml(shelf.subtitle)}</p>
         </div>
-        <span class="home-shelf-count tabular-nums">${items.length} lagu</span>
+        <div class="home-shelf-controls">
+          <span class="home-shelf-count tabular-nums">${items.length} lagu</span>
+          <button type="button" class="home-shelf-arrow" data-dir="-1" aria-label="Geser ${escapeHtml(shelf.title)} ke kiri" title="Geser kiri">‹</button>
+          <button type="button" class="home-shelf-arrow" data-dir="1" aria-label="Geser ${escapeHtml(shelf.title)} ke kanan" title="Geser kanan">›</button>
+        </div>
       `;
 
       const row = document.createElement('div');
       row.className = 'home-shelf-row';
+
+      head.querySelectorAll('.home-shelf-arrow').forEach((arrowBtn) => {
+        arrowBtn.addEventListener('click', () => {
+          const dir = Number(arrowBtn.dataset.dir) || 1;
+          row.scrollBy({ left: dir * 480, behavior: 'smooth' });
+        });
+      });
 
       items.slice(0, 12).forEach((track) => {
         const ready = isTrackAudioReady(track);
@@ -654,6 +689,15 @@ export function initHomeView({
   });
   navStage?.addEventListener('click', () => enterStageView());
   btnOpenStage?.addEventListener('click', () => enterStageView());
+  mobNavHome?.addEventListener('click', () => {
+    setMobileSidebarOpen(false);
+    enterHomeView();
+  });
+  mobNavStage?.addEventListener('click', () => enterStageView());
+  mobNavStudio?.addEventListener('click', () => {
+    setMobileSidebarOpen(false);
+    onOpenStudioTab?.('audio');
+  });
 
   navTapSync?.addEventListener('click', () => {
     setMobileSidebarOpen(false);

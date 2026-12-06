@@ -1409,16 +1409,28 @@ function renderAmbientBackdropGlow(bassNorm, motionScale) {
   else if (smoothNightSurge > 0.1) glowColor = '#38BDF8';
   else if (smoothWarmthSurge > 0.1) glowColor = '#E6B86A';
 
-  const breath = 0.035 + bassNorm * 0.075;
+  const secondaryColor = activeAccentSecondary || glowColor;
+  const breath = 0.045 + bassNorm * 0.08;
+  const centerGlow = 0.14 + bassNorm * 0.09;
   const cx = width * 0.5;
   const cy = height * 0.5;
   const maxR = Math.max(width, height) * 0.75;
 
   ctx.save();
   ctx.globalCompositeOperation = 'screen';
+
+  // Soft centered theme-tinted radial wash so the stage backdrop never looks flat black
+  const centerGrad = ctx.createRadialGradient(cx, cy * 0.96, 12, cx, cy, maxR * 0.68);
+  centerGrad.addColorStop(0, hexToRgba(glowColor, centerGlow));
+  centerGrad.addColorStop(0.5, hexToRgba(secondaryColor, centerGlow * 0.42));
+  centerGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  ctx.fillStyle = centerGrad;
+  ctx.fillRect(0, 0, width, height);
+
+  // Outer perimeter atmospheric breath
   const grad = ctx.createRadialGradient(cx, cy, maxR * 0.32, cx, cy, maxR);
   grad.addColorStop(0, 'rgba(0, 0, 0, 0)');
-  grad.addColorStop(0.68, hexToRgba(glowColor, breath * 0.4));
+  grad.addColorStop(0.68, hexToRgba(glowColor, breath * 0.42));
   grad.addColorStop(1, hexToRgba(glowColor, breath));
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, width, height);

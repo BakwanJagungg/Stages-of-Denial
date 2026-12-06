@@ -58,9 +58,17 @@ const audioToast = document.getElementById('audioToast');
 let toastTimeout = null;
 let lastToastMessage = '';
 
-/** Display non-intrusive toast message at bottom center, optionally with an action button. */
-export function showToast(message, duration = 2800, action = null) {
+/** Hide any active toast notification immediately. */
+export function hideToast() {
   if (!audioToast) return;
+  clearTimeout(toastTimeout);
+  audioToast.classList.remove('show', 'has-action');
+}
+
+/** Display non-intrusive toast message at bottom center, optionally with an action button. */
+export function showToast(message, duration = 1600, action = null) {
+  if (!audioToast) return;
+  if (!action && document.body.classList.contains('jukebox-modal-open')) return;
   let announced = message;
   if (announced === lastToastMessage) announced += '\u00A0';
   lastToastMessage = message;
@@ -628,7 +636,7 @@ export function initStudioHud({
     if (
       studioPopoverEl.contains(e.target) ||
       btnStudioPopover?.contains(e.target) ||
-      e.target?.closest?.('#homeBtnStudio, #homeBtnVisual2d')
+      e.target?.closest?.('#homeBtnStudio, #homeBtnVisual2d, #mobNavStudio')
     ) {
       return;
     }
