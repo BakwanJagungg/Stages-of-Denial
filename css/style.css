@@ -5513,3 +5513,240 @@ body.jukebox-modal-open .audio-toast:not(.has-action) {
     font-size: 0.82rem;
   }
 }
+
+/* ============================================================
+   v2.2.0 HERO-TO-DOCK ALBUM ART, COVER BACKDROP & UNIFIED POLISH
+   ============================================================ */
+
+/* Ambient Blurred Cover Art Backdrop behind 2D Canvas */
+.stage-cover-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 0.6s ease;
+}
+
+.stage-cover-backdrop img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(72px) saturate(1.35);
+  opacity: 0.24;
+  transform: scale(1.16);
+  will-change: transform;
+}
+
+body.view-home .stage-cover-backdrop {
+  opacity: 0;
+}
+
+/* Unified 1-Row Cinema Stage HUD */
+.audio-hud {
+  max-width: min(92vw, 1020px);
+}
+
+.chapter-signal-strip {
+  display: none !important;
+}
+
+.hud-act-pill {
+  flex-shrink: 0;
+  padding: 0.26rem 0.62rem;
+  min-block-size: 26px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in oklab, var(--accent-primary, #D65A70) 42%, rgba(242, 239, 233, 0.14));
+  background: color-mix(in oklab, var(--accent-primary, #D65A70) 14%, rgba(255, 255, 255, 0.04));
+  color: var(--text-main, #F2EFE9);
+  font-family: var(--font-heading);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.hud-act-pill:hover {
+  background: color-mix(in oklab, var(--accent-primary, #D65A70) 26%, rgba(255, 255, 255, 0.08));
+  border-color: color-mix(in oklab, var(--accent-primary, #D65A70) 68%, transparent);
+}
+
+@media (max-width: 1060px) {
+  .hud-act-pill {
+    display: none;
+  }
+}
+
+/* Adaptive Hero-to-Dock Album Card (#stageAlbumCard) */
+.stage-album-card {
+  --stage-cover-glow: color-mix(in oklab, var(--accent-primary, #D65A70) 38%, transparent);
+  box-shadow:
+    0 16px 40px rgba(0, 0, 0, 0.62),
+    0 0 36px var(--stage-cover-glow);
+  transition:
+    left 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    bottom 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    padding 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 0.45s ease,
+    opacity 0.35s ease;
+}
+
+.stage-album-cover-wrap {
+  width: 68px;
+  height: 68px;
+  border-radius: 10px;
+  transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1), height 0.5s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.45s ease;
+}
+
+/* Hero Mode: Centered prominent album anchor during instrumental interludes / pre-vocal intro */
+body.stage-album-hero:not(.view-home):not(.ending-outro-active) .stage-album-card {
+  left: 50%;
+  bottom: 50%;
+  transform: translate(-50%, 34%);
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.85rem;
+  max-width: min(320px, 86vw);
+  padding: 1.35rem 1.75rem;
+  border-radius: 20px;
+  background: rgba(15, 17, 25, 0.78);
+  border-color: rgba(242, 239, 233, 0.16);
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.68),
+    0 0 58px var(--stage-cover-glow);
+}
+
+body.stage-album-hero:not(.view-home):not(.ending-outro-active) .stage-album-cover-wrap {
+  width: 140px;
+  height: 140px;
+  border-radius: 16px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), 0 0 28px var(--stage-cover-glow);
+}
+
+body.stage-album-hero:not(.view-home):not(.ending-outro-active) .stage-album-info {
+  align-items: center;
+  gap: 0.2rem;
+}
+
+body.stage-album-hero:not(.view-home):not(.ending-outro-active) .stage-album-title {
+  font-size: 1.14rem;
+}
+
+body.stage-album-hero:not(.view-home):not(.ending-outro-active) .stage-album-artist {
+  font-size: 0.86rem;
+}
+
+/* Adaptive Kinetic Stage shift when Studio Popover or Lyric Drawer is open on Desktop */
+#kineticStage {
+  transition: left 0.32s cubic-bezier(0.22, 1, 0.36, 1), right 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (min-width: 1024px) {
+  body.studio-popover-open #kineticStage {
+    right: min(392px, 29vw);
+  }
+
+  body.studio-popover-open .kinetic-subtitle {
+    max-width: 88%;
+  }
+
+  body.lyric-drawer-open #kineticStage {
+    left: min(364px, 27vw);
+  }
+
+  body.lyric-drawer-open .kinetic-subtitle {
+    max-width: 88%;
+  }
+}
+
+/* Home Album Card Polish: Smooth cover hover scale & clean readable genre */
+.home-album-cover {
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.home-album-card:hover .home-album-cover {
+  transform: scale(1.04);
+}
+
+.home-album-genre {
+  font-size: 0.72rem;
+  color: var(--text-muted, #A7B0BE);
+  line-height: 1.3;
+}
+
+/* Unified Dark-Velvet Glass Polish + Bottom Scroll Fade Mask for Jukebox Modal */
+.gateway-overlay {
+  background: rgba(8, 9, 13, 0.82);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.jukebox-modal {
+  background: #0F1117;
+  border: 1px solid rgba(242, 239, 233, 0.1);
+  box-shadow: 0 28px 72px rgba(0, 0, 0, 0.82);
+}
+
+#tracksGrid,
+#playlistGrid {
+  mask-image: linear-gradient(to bottom, #000 0%, #000 90%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 90%, transparent 100%);
+  padding-bottom: 1.75rem;
+}
+
+/* Mobile Compact Polish (< 768px) */
+@media (max-width: 768px) {
+  .home-stage-btn-long,
+  .home-cta-long {
+    display: none;
+  }
+
+  .home-onboarding.compact-onboarding-bar {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.48rem 0.72rem;
+  }
+
+  .home-onboarding.compact-onboarding-bar .home-onboarding-head {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .home-onboarding.compact-onboarding-bar .home-onboarding-title {
+    font-size: 0.76rem;
+  }
+
+  .home-onboarding.compact-onboarding-bar .home-onboarding-dismiss {
+    display: none;
+  }
+
+  .home-onboarding.compact-onboarding-bar .home-onboarding-actions {
+    flex-wrap: nowrap;
+    gap: 0.35rem;
+  }
+
+  .home-onboarding.compact-onboarding-bar .home-cta-primary,
+  .home-onboarding.compact-onboarding-bar .home-cta-secondary {
+    padding: 0.28rem 0.55rem;
+    min-block-size: 28px;
+    font-size: 0.68rem;
+  }
+
+  .home-onboarding.compact-onboarding-bar #btnOnboardingImportYtm {
+    display: none;
+  }
+
+  .stage-album-cover-wrap {
+    width: 48px;
+    height: 48px;
+  }
+}

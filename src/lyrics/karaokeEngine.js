@@ -256,6 +256,14 @@ export function getCurrentLyricSlot() {
   return lyricSlots[0] || null;
 }
 
+/** @returns {boolean} True only when an actual vocal karaoke line is actively displayed. */
+export function hasActiveVocalLyric() {
+  const slot = lyricSlots[0];
+  if (!slot || slot.subIndex < 0) return false;
+  if (slot.isInstrumental) return false;
+  return slot.phase === 'active' || slot.phase === 'pre-roll';
+}
+
 function tokenizeSubtitleHtml(html) {
   subtitleTokenizerHost.innerHTML = html || '';
   const tokens = [];
@@ -466,6 +474,11 @@ export function preloadTrackLyrics(trackOrSubtitles) {
     : trackOrSubtitles?.subtitles || [];
 
   let peakWords = 24;
+  const trackHasVocalLines = sourceSubs.some((sub) => {
+    const t = tokenizeSubtitleHtml(sub?.text || '').map((tok) => tok.text).join(' ');
+    return !(sub?.isInstrumental === true || t.includes('♪') || t.includes('Mode Instrumental') || /^\[.*\]$/.test(t));
+  });
+
   const prepared = sourceSubs.map((sub) => {
     let subText = sub.text || '';
     const rawTokens = tokenizeSubtitleHtml(subText);
@@ -473,13 +486,20 @@ export function preloadTrackLyrics(trackOrSubtitles) {
     const isInstrumental = sub.isInstrumental === true || plain.includes('♪') || plain.includes('Mode Instrumental') || /^\[.*\]$/.test(plain);
     let finalTokens = rawTokens;
     if (isInstrumental) {
-      subText = '♪ [Mode Instrumental] ♪';
-      finalTokens = [
-        { text: '♪', isHighlight: false },
-        { text: '[Mode', isHighlight: false },
-        { text: 'Instrumental]', isHighlight: false },
-        { text: '♪', isHighlight: false },
-      ];
+      subText = trackHasVocalLines ? '♪ Jeda Instrumental ♪' : '♪ [Mode Instrumental] ♪';
+      finalTokens = trackHasVocalLines
+        ? [
+            { text: '♪', isHighlight: false },
+            { text: 'Jeda', isHighlight: false },
+            { text: 'Instrumental', isHighlight: false },
+            { text: '♪', isHighlight: false },
+          ]
+        : [
+            { text: '♪', isHighlight: false },
+            { text: '[Mode', isHighlight: false },
+            { text: 'Instrumental]', isHighlight: false },
+            { text: '♪', isHighlight: false },
+          ];
     }
     const totalSyllables = finalTokens.reduce((sum, tok) => sum + countSyllables(tok.text), 0);
     if (finalTokens.length > peakWords) peakWords = finalTokens.length;
@@ -872,7 +892,9 @@ export function syncKineticSubtitles(rawEffectiveTime, vocalTelemetry) {
 
   if (activeIdx !== -1) {
     const activeSub = preloadedSubtitles[activeIdx];
-    if (endingOutroActive && activeSub.isInstrumental) {
+    const hasVocalSubs = preloadedSubtitles.some((s) => s && !s.isInstrumental);
+    // Keep stage clean (letting Hero Album Card take center) during instrumental interludes of vocal songs
+    if (activeSub.isInstrumental && (endingOutroActive || hasVocalSubs)) {
       if (slot.phase !== 'idle') setSlotPhase(slot, 'exit');
       if (onStoryDimHandler) onStoryDimHandler(false);
       return;
@@ -886,6 +908,11 @@ export function syncKineticSubtitles(rawEffectiveTime, vocalTelemetry) {
 
   if (preRollIdx !== -1) {
     const preSub = preloadedSubtitles[preRollIdx];
+    const hasVocalSubs = preloadedSubtitles.some((s) => s && !s.isInstrumental);
+    if (preSub.isInstrumental && hasVocalSubs) {
+      if (slot.phase !== 'idle') setSlotPhase(slot, 'exit');
+      return;
+    }
     const prevSub = preRollIdx > 0 ? preloadedSubtitles[preRollIdx - 1] : null;
     const prevStillExiting = slot.phase === 'exit' && prevSub && effectiveTime < prevSub.end + prevSub.exitSpeedSec;
     if (onStoryDimHandler) onStoryDimHandler(true);

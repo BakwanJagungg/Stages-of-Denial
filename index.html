@@ -126,7 +126,7 @@
 
             <div class="home-onboarding-actions">
               <label for="audioFileInput" class="home-cta-primary" role="button" tabindex="0">
-                <span>📤 Unggah / Drag &amp; Drop MP3</span>
+                <span>📤 Unggah <span class="home-cta-long">/ Drag &amp; Drop </span>MP3</span>
               </label>
               <button type="button" id="btnOnboardingImportYtm" class="home-cta-secondary">
                 <span>📥 Impor Playlist YTM</span>
@@ -216,7 +216,7 @@
         <button type="button" id="homeBtnStudio" class="home-player-chip" title="Buka Studio Audio & Sync (D)">🎛️ <span>Studio</span></button>
         <button type="button" id="homeBtnVisual2d" class="home-player-chip" title="Pilih 18 Panggung Visual 2D">🎨 <span>Visual 2D</span></button>
         <button type="button" id="homeBtnOpenStage" class="home-stage-btn" title="Masuk ke Panggung Sinema Layar Penuh (H)">
-          <span>⛶ Panggung Sinema</span>
+          <span>⛶ Panggung<span class="home-stage-btn-long"> Sinema</span></span>
         </button>
       </div>
     </footer>
@@ -266,6 +266,11 @@
 
   <!-- AudioMotion Real-Time Spectrum Analyzer Container -->
   <div id="audiomotion-container" class="audiomotion-container"></div>
+
+  <!-- Ambient Blurred Cover Art Backdrop (Cinema Stage) -->
+  <div id="stageCoverBackdrop" class="stage-cover-backdrop" aria-hidden="true">
+    <img id="stageCoverBackdropImg" src="/assets/covers/penyangkalan.jpg" alt="">
+  </div>
 
   <!-- Background Canvas Visualizer (Fluid Curves, Particles & Shockwaves) -->
   <canvas id="visualizer-canvas"></canvas>
@@ -366,14 +371,16 @@
     </div>
   </div>
 
-  <!-- Floating Audio Controls HUD (Clean Minimalist Cinema Bar) -->
+  <!-- Floating Audio Controls HUD (Unified 1-Row Minimalist Cinema Bar) -->
   <nav class="audio-hud" id="audioHud" aria-label="Kontrol Pemutar & Studio Audio">
-    <!-- 1. Track Switcher -->
+    <!-- 1. Track Switcher + Active Act Pill -->
     <button type="button" id="btnChangeTrack" class="hud-track-switcher" aria-label="Pilih lagu dari Anthology Library (Shortcut L)" title="Ganti Lagu (L)">
       <span class="hud-dot" aria-hidden="true"></span>
       <span class="hud-track-name" id="hudTrackName">for Revenge · Penyangkalan</span>
       <span class="hud-chevron" aria-hidden="true">▾</span>
     </button>
+
+    <button type="button" id="hudActPill" class="hud-act-pill" title="Lompat ke babak berikutnya">BABAK I · VERSE</button>
 
     <div class="hud-controls">
       <!-- 2. Play / Pause + Time Readout -->

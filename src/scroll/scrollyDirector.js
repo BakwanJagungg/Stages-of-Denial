@@ -45,6 +45,7 @@ import {
   getPreloadedSubtitles,
   getCurrentLyricSlot,
   getLyricSignalStatus,
+  hasActiveVocalLyric,
 } from '../lyrics/karaokeEngine.js';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -91,11 +92,66 @@ const btnCloseLyricDrawerEl = document.getElementById('btnCloseLyricDrawer');
 const hudLoopRangeEl = document.getElementById('hudLoopRange');
 const btnClearLoopEl = document.getElementById('btnClearLoop');
 const hudLoopLabelEl = document.getElementById('hudLoopLabel');
+const stageAlbumCardEl = document.getElementById('stageAlbumCard');
 const stageAlbumCoverEl = document.getElementById('stageAlbumCover');
 const stageAlbumTitleEl = document.getElementById('stageAlbumTitle');
 const stageAlbumArtistEl = document.getElementById('stageAlbumArtist');
 const stageAlbumActEl = document.getElementById('stageAlbumAct');
+const stageCoverBackdropImgEl = document.getElementById('stageCoverBackdropImg');
+const hudActPillEl = document.getElementById('hudActPill');
 const chapterStepBtns = Array.from(document.querySelectorAll('.chapter-step[data-act]'));
+
+let coverSampleCanvas = null;
+let coverSampleCtx = null;
+
+function applyDominantCoverGlow(imgEl, fallbackHex = '#D65A70') {
+  if (!stageAlbumCardEl) return;
+  const setGlow = (rgbStr) => {
+    stageAlbumCardEl.style.setProperty('--stage-cover-glow', `rgba(${rgbStr}, 0.44)`);
+  };
+  try {
+    if (!imgEl || !imgEl.complete || imgEl.naturalWidth === 0) return;
+    if (!coverSampleCanvas) {
+      coverSampleCanvas = document.createElement('canvas');
+      coverSampleCanvas.width = 12;
+      coverSampleCanvas.height = 12;
+      coverSampleCtx = coverSampleCanvas.getContext('2d', { willReadFrequently: true });
+    }
+    coverSampleCtx.clearRect(0, 0, 12, 12);
+    coverSampleCtx.drawImage(imgEl, 0, 0, 12, 12);
+    const data = coverSampleCtx.getImageData(0, 0, 12, 12).data;
+    let rSum = 0;
+    let gSum = 0;
+    let bSum = 0;
+    let wSum = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      const r = data[i];
+      const g = data[i + 1];
+      const b = data[i + 2];
+      const maxC = Math.max(r, g, b);
+      const minC = Math.min(r, g, b);
+      // Weight colorful mid-bright pixels over pure black/white margins
+      const weight = 0.25 + ((maxC - minC) / 255) * 2.2 + (maxC > 24 && maxC < 245 ? 0.5 : 0);
+      rSum += r * weight;
+      gSum += g * weight;
+      bSum += b * weight;
+      wSum += weight;
+    }
+    if (wSum > 0) {
+      const r = Math.min(235, Math.max(70, Math.round(rSum / wSum)));
+      const g = Math.min(235, Math.max(60, Math.round(gSum / wSum)));
+      const b = Math.min(235, Math.max(70, Math.round(bSum / wSum)));
+      setGlow(`${r}, ${g}, ${b}`);
+      return;
+    }
+  } catch {}
+  if (fallbackHex && fallbackHex.startsWith('#') && fallbackHex.length === 7) {
+    const r = parseInt(fallbackHex.slice(1, 3), 16) || 214;
+    const g = parseInt(fallbackHex.slice(3, 5), 16) || 90;
+    const b = parseInt(fallbackHex.slice(5, 7), 16) || 112;
+    setGlow(`${r}, ${g}, ${b}`);
+  }
+}
 
 let drawerRowEls = [];
 let lastDrawerActiveIdx = -1;
@@ -199,6 +255,7 @@ export function toggleLyricDrawer(forceState = null) {
   if (!lyricDrawerEl) return false;
   const nextVisible = forceState !== null ? Boolean(forceState) : lyricDrawerEl.hidden;
   lyricDrawerEl.hidden = !nextVisible;
+  document.body.classList.toggle('lyric-drawer-open', nextVisible);
   if (btnLyricDrawerEl) {
     btnLyricDrawerEl.classList.toggle('active', nextVisible);
     btnLyricDrawerEl.setAttribute('aria-pressed', String(nextVisible));
@@ -425,12 +482,24 @@ export function setActiveTrack(track) {
 
   if (stageAlbumTitleEl) stageAlbumTitleEl.textContent = track.title || 'Stages of Denial';
   if (stageAlbumArtistEl) stageAlbumArtistEl.textContent = track.artist || 'Artis';
+  const coverUrl = track.coverSrc || `/assets/covers/${track.id}.jpg`;
   if (stageAlbumCoverEl) {
+    stageAlbumCoverEl.onload = () => applyDominantCoverGlow(stageAlbumCoverEl, track.accentPrimary);
     stageAlbumCoverEl.onerror = () => {
       stageAlbumCoverEl.onerror = null;
       stageAlbumCoverEl.src = '/assets/covers/penyangkalan.jpg';
     };
-    stageAlbumCoverEl.src = track.coverSrc || `/assets/covers/${track.id}.jpg`;
+    stageAlbumCoverEl.src = coverUrl;
+    if (stageAlbumCoverEl.complete && stageAlbumCoverEl.naturalWidth > 0) {
+      applyDominantCoverGlow(stageAlbumCoverEl, track.accentPrimary);
+    }
+  }
+  if (stageCoverBackdropImgEl) {
+    stageCoverBackdropImgEl.onerror = () => {
+      stageCoverBackdropImgEl.onerror = null;
+      stageCoverBackdropImgEl.src = '/assets/covers/penyangkalan.jpg';
+    };
+    stageCoverBackdropImgEl.src = coverUrl;
   }
 
   if (track.acts && track.acts.length > 0) {
@@ -659,6 +728,19 @@ if (cinemaProgressBar) {
   });
 }
 
+// Compact 1-row HUD Act pill click cycles cleanly through Babak I -> II -> III -> IV
+hudActPillEl?.addEventListener('click', () => {
+  const order = ['act1', 'act2', 'act3', 'act4'];
+  const nextId = order[(order.indexOf(lastActId || 'act1') + 1) % order.length];
+  const cfg = ACT_CONFIG[nextId];
+  if (cfg && typeof cfg.startTime === 'number') {
+    seekPlayback(cfg.startTime + 0.1);
+    if (!isAudioPlaying()) togglePlayPause();
+  } else {
+    activateSection(nextId);
+  }
+});
+
 // Clickable Chapter Indicator Pills (Babak I -> II -> III -> IV)
 chapterStepBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
@@ -704,8 +786,10 @@ export function activateSection(id) {
     const isCurrent = btn.dataset.act === id;
     btn.classList.toggle('active', isCurrent);
     btn.setAttribute('aria-current', isCurrent ? 'step' : 'false');
-    if (isCurrent && stageAlbumActEl) {
-      stageAlbumActEl.textContent = btn.textContent.trim();
+    if (isCurrent) {
+      const label = btn.textContent.trim();
+      if (stageAlbumActEl) stageAlbumActEl.textContent = label;
+      if (hudActPillEl) hudActPillEl.textContent = label;
     }
   });
 
@@ -853,10 +937,12 @@ function syncLoop() {
 
     const shouldLetterbox = (isClimax || isCinemaIdle) && !isUserInteracting && !isModalOpen;
     const shouldAutoFadeHud = !isHomeView && isAudioPlaying() && !isModalOpen && !isUserInteracting && isCinemaIdle;
+    const isHeroAlbum = !isHomeView && !endingOutroActive && !hasActiveVocalLyric();
     document.body.classList.toggle('letterbox-engaged', shouldLetterbox);
     document.body.classList.toggle('cinema-letterbox-active', shouldLetterbox);
     document.body.classList.toggle('cinema-idle-mode', shouldLetterbox && isCinemaIdle);
     document.body.classList.toggle('stage-hud-idle', shouldAutoFadeHud);
+    document.body.classList.toggle('stage-album-hero', isHeroAlbum);
 
     if (upNextSyncCb) {
       upNextSyncCb({ effectiveTime, duration, activeTrackId: activeTrack.id });

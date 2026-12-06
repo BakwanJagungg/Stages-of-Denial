@@ -466,10 +466,14 @@ export function initHomeView({
           <div class="home-quick-artist">${escapeHtml(track.artist)}</div>
         </div>
         <div class="home-quick-meta">
-          <span class="home-audio-pill ${ready ? 'is-ready' : 'is-synth'}" title="${ready ? 'File MP3 lokal siap diputar' : 'Audio MP3 lokal belum ada, menggunakan Synth Preview'}">
-            <span class="home-audio-dot" aria-hidden="true"></span>
-            <span>${ready ? 'Audio Siap' : 'Synth Preview'}</span>
-          </span>
+          ${
+            !ready
+              ? `<span class="home-audio-pill is-synth" title="Audio MP3 lokal belum ada, menggunakan Synth Preview">
+                  <span class="home-audio-dot" aria-hidden="true"></span>
+                  <span>Synth Preview</span>
+                </span>`
+              : ''
+          }
           <span class="home-quick-dur tabular-nums">${durText}</span>
         </div>
       `;
@@ -549,8 +553,12 @@ export function initHomeView({
           <div class="home-album-title">${escapeHtml(track.title)}</div>
           <div class="home-album-artist">${escapeHtml(track.artist)}</div>
           <div class="home-album-foot">
-            <span class="home-album-genre">${escapeHtml(genre)}</span>
-            <span class="home-audio-dot ${ready ? 'is-ready' : 'is-synth'}" title="${ready ? 'Audio Siap' : 'Synth Preview'}" aria-hidden="true"></span>
+            <span class="home-album-genre" title="${escapeHtml(genre)}">${escapeHtml(genre)}</span>
+            ${
+              !ready
+                ? `<span class="home-audio-dot is-synth" title="Synth Preview" aria-hidden="true"></span>`
+                : ''
+            }
           </div>
         `;
 

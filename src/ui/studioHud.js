@@ -610,15 +610,15 @@ export function initStudioHud({
   const btnStudioPopover = document.getElementById('btnStudioPopover');
   const studioPopoverEl = document.getElementById('studioPopover');
 
-  function setStudioPopoverOpen(isOpen, silent = false) {
+  function setStudioPopoverOpen(isOpen) {
     if (!studioPopoverEl) return;
     studioPopoverEl.hidden = !isOpen;
+    document.body.classList.toggle('studio-popover-open', isOpen);
     if (btnStudioPopover) {
       btnStudioPopover.classList.toggle('active', isOpen);
       btnStudioPopover.setAttribute('aria-pressed', String(isOpen));
       btnStudioPopover.setAttribute('aria-expanded', String(isOpen));
     }
-    if (!silent) showToast(isOpen ? '🎛 Panel Studio: TERBUKA' : '🎛 Panel Studio: TERTUTUP');
   }
 
   function toggleDirectorHud() {
@@ -696,8 +696,7 @@ export function initStudioHud({
   document.getElementById('btnOutroShare')?.addEventListener('click', handleShareMoment);
 
   document.getElementById('btnLyricDrawer')?.addEventListener('click', () => {
-    const open = toggleLyricDrawer();
-    showToast(open ? '📜 Panel Lirik: TERBUKA' : '📜 Panel Lirik: TERTUTUP');
+    toggleLyricDrawer();
   });
 
   document.getElementById('btnClearLoop')?.addEventListener('click', () => {

@@ -274,8 +274,7 @@ homeCtrl = initHomeView({
   },
   onOpenTapSync: () => tapSyncCtrl?.open(),
   onToggleLyrics: () => {
-    const open = toggleLyricDrawer();
-    showToast(open ? '📜 Panel Lirik: TERBUKA' : '📜 Panel Lirik: TERTUTUP');
+    toggleLyricDrawer();
   },
   onOpenStudioTab: (tabKey) => hudCtrl?.openStudioTab(tabKey),
   onPlayNext: () => hudCtrl?.playNextTrack(),
@@ -434,7 +433,7 @@ window.addEventListener('keydown', (e) => {
       break;
     case 'KeyT':
       e.preventDefault();
-      showToast(toggleLyricDrawer() ? '📜 Panel Lirik: TERBUKA' : '📜 Panel Lirik: TERTUTUP');
+      toggleLyricDrawer();
       break;
     case 'BracketLeft':
       e.preventDefault();
