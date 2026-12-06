@@ -5757,12 +5757,10 @@ body.view-home .stage-cover-backdrop {
   }
 
   .home-onboarding.compact-onboarding-bar {
-    flex-direction: row;
-    flex-wrap: nowrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-    padding: 0.48rem 0.72rem;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.48rem;
+    padding: 0.56rem 0.78rem;
   }
 
   .home-onboarding.compact-onboarding-bar .home-onboarding-head {
@@ -5771,7 +5769,11 @@ body.view-home .stage-cover-backdrop {
   }
 
   .home-onboarding.compact-onboarding-bar .home-onboarding-title {
-    font-size: 0.76rem;
+    font-size: 0.78rem;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    line-height: 1.35;
   }
 
   .home-onboarding.compact-onboarding-bar .home-onboarding-dismiss {

@@ -217,15 +217,10 @@ export function initHomeView({
     }
 
     if (onboardingDesc) {
-      if (!localServerAvailable && !allCuratedReady) {
-        onboardingDesc.textContent =
-          'Mode web statis aktif (tanpa file MP3 bawaan). Unggah atau drag & drop file MP3 langsung di browser, atau jalankan `npm run setup:media` setelah git clone di lokal.';
-      } else if (curatedReadyCount === 0) {
-        onboardingDesc.textContent =
-          `Audio lokal belum tersedia (0/${curatedTotalCount} lagu kurasi). Unggah MP3 sendiri, impor playlist YTM, atau lengkapi 14 lagu kurasi dalam satu klik.`;
+      if (curatedReadyCount === 0) {
+        onboardingDesc.textContent = `Audio lokal belum terpasang (0/${curatedTotalCount} lagu kurasi) — klik Lengkapi Audio atau unggah MP3 lokal.`;
       } else if (!allCuratedReady) {
-        onboardingDesc.textContent =
-          `${curatedReadyCount} dari ${curatedTotalCount} lagu kurasi sudah siap di lokal. Lengkapi sisanya atau tambahkan lagu dari playlist YouTube Music.`;
+        onboardingDesc.textContent = `${curatedReadyCount} dari ${curatedTotalCount} lagu kurasi sudah siap di lokal. Lengkapi sisanya atau unggah MP3 lokal.`;
       } else {
         onboardingDesc.textContent =
           'Seluruh audio lagu kurasi utama siap diputar. Unggah MP3 tambahan atau impor playlist YTM kapan saja.';
@@ -257,20 +252,30 @@ export function initHomeView({
       }
     } catch {}
 
-    // Static hosting fallback (e.g. GitHub Pages): probe first track once via HEAD
+    // Static hosting fallback: probe actual audio availability per curated track via HEAD
     localServerAvailable = false;
     availableAudioIds.clear();
     curatedReadyCount = 0;
+    const curatedTracks = tracks.filter((t) => t.isOriginal);
+    const probeTargets = curatedTracks.length > 0 ? curatedTracks : tracks.slice(0, 14);
     try {
-      const first = tracks[0];
-      if (first?.audioSrc) {
-        const headRes = await fetch(first.audioSrc, { method: 'HEAD', cache: 'no-store' });
-        const ct = String(headRes.headers.get('content-type') || '');
-        if (headRes.ok && (ct.startsWith('audio/') || ct.includes('mpeg') || ct.includes('octet-stream'))) {
-          tracks.forEach((t) => availableAudioIds.add(t.id));
-          curatedReadyCount = curatedTotalCount;
+      const checks = await Promise.allSettled(
+        probeTargets.map(async (t) => {
+          if (!t?.audioSrc) return false;
+          const headRes = await fetch(t.audioSrc, { method: 'HEAD', cache: 'no-store' });
+          const ct = String(headRes.headers.get('content-type') || '');
+          return Boolean(
+            headRes.ok && (ct.startsWith('audio/') || ct.includes('mpeg') || ct.includes('octet-stream'))
+          );
+        })
+      );
+      checks.forEach((res, idx) => {
+        if (res.status === 'fulfilled' && res.value) {
+          const track = probeTargets[idx];
+          if (track?.id) availableAudioIds.add(track.id);
+          if (track?.isOriginal) curatedReadyCount += 1;
         }
-      }
+      });
     } catch {}
 
     mediaStatusChecked = true;
