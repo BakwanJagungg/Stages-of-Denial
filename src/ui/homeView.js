@@ -286,7 +286,7 @@ export function initHomeView({
         'Jalankan "npm run setup:media" di terminal lokal setelah git clone, atau unggah MP3 langsung di browser.',
         5500,
         {
-          label: '📤 Pilih MP3',
+          label: 'Pilih MP3',
           onClick: () => document.getElementById('audioFileInput')?.click(),
         }
       );

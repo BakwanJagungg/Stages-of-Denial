@@ -566,7 +566,7 @@ export function initStudioHud({
     quoteCardRatio = quoteCardRatio === '9:16' ? '1:1' : '9:16';
     const labelEl = document.getElementById('quoteRatioLabel');
     if (labelEl) {
-      labelEl.textContent = `📐 Rasio: ${quoteCardRatio === '9:16' ? '9:16 (Story)' : '1:1 (Feed)'}`;
+      labelEl.textContent = `Rasio: ${quoteCardRatio === '9:16' ? '9:16 (Story)' : '1:1 (Feed)'}`;
     }
     showToast(`📐 Rasio Quote Card: ${quoteCardRatio === '9:16' ? '9:16 (Story)' : '1:1 (Feed)'}`);
   }
@@ -742,7 +742,7 @@ export function initStudioHud({
     btnToggleTranslation.classList.toggle('active', enabled);
     btnToggleTranslation.setAttribute('aria-pressed', String(enabled));
     const span = btnToggleTranslation.querySelector('span');
-    if (span) span.textContent = enabled ? '🌐 Terjemahan: ON' : '🌐 Terjemahan: OFF';
+    if (span) span.textContent = enabled ? 'Terjemahan: ON' : 'Terjemahan: OFF';
   };
   syncTranslationBtnUi(isTranslationEnabled());
   btnToggleTranslation?.addEventListener('click', () => {
@@ -767,7 +767,7 @@ export function initStudioHud({
     btnToggleLetterbox.classList.toggle('active', enabled);
     btnToggleLetterbox.setAttribute('aria-pressed', String(enabled));
     const span = btnToggleLetterbox.querySelector('span');
-    if (span) span.textContent = enabled ? '🎬 Letterbox: ON' : '🎬 Letterbox: OFF';
+    if (span) span.textContent = enabled ? 'Letterbox: ON' : 'Letterbox: OFF';
   };
   syncLetterboxBtnUi(letterboxPref);
 
@@ -787,7 +787,7 @@ export function initStudioHud({
     btnToggleExtraReactive.classList.toggle('active', enabled);
     btnToggleExtraReactive.setAttribute('aria-pressed', String(enabled));
     const span = document.getElementById('extraReactiveStatusText');
-    if (span) span.textContent = enabled ? '✨ Efek Ekstra: ON' : '✨ Efek Ekstra: OFF';
+    if (span) span.textContent = enabled ? 'Efek Ekstra: ON' : 'Efek Ekstra: OFF';
   };
   syncExtraReactiveBtnUi(getExtraReactiveEffects());
 

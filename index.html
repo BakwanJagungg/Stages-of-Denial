@@ -56,27 +56,39 @@
 
         <nav class="home-nav" aria-label="Menu Utama">
           <button type="button" id="navHome" class="home-nav-item active" aria-current="page">
-            <span class="home-nav-ico" aria-hidden="true">🏠</span>
+            <span class="home-nav-ico" aria-hidden="true">
+              <svg class="ui-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>
+            </span>
             <span>Beranda</span>
           </button>
           <button type="button" id="navStage" class="home-nav-item">
-            <span class="home-nav-ico" aria-hidden="true">🎬</span>
+            <span class="home-nav-ico" aria-hidden="true">
+              <svg class="ui-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="7" y1="4" x2="7" y2="20"/><line x1="17" y1="4" x2="17" y2="20"/><line x1="2" y1="9" x2="7" y2="9"/><line x1="2" y1="15" x2="7" y2="15"/><line x1="17" y1="9" x2="22" y2="9"/><line x1="17" y1="15" x2="22" y2="15"/></svg>
+            </span>
             <span>Panggung Sinema</span>
           </button>
           <button type="button" id="navTapSync" class="home-nav-item">
-            <span class="home-nav-ico" aria-hidden="true">✨</span>
+            <span class="home-nav-ico" aria-hidden="true">
+              <svg class="ui-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M5 19l.8 2.2L8 22l-2.2.8L5 25" transform="translate(0 -3)"/><path d="M19 4v3"/><path d="M17.5 5.5h3"/></svg>
+            </span>
             <span>Tap-to-Sync Studio</span>
           </button>
           <label for="audioFileInput" id="navUploadMp3" class="home-nav-item" role="button" tabindex="0">
-            <span class="home-nav-ico" aria-hidden="true">📄</span>
+            <span class="home-nav-ico" aria-hidden="true">
+              <svg class="ui-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+            </span>
             <span>Unggah File MP3</span>
           </label>
           <label for="folderUploadInput" id="navUploadFolder" class="home-nav-item" role="button" tabindex="0">
-            <span class="home-nav-ico" aria-hidden="true">📁</span>
+            <span class="home-nav-ico" aria-hidden="true">
+              <svg class="ui-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg>
+            </span>
             <span>Unggah Folder Musik</span>
           </label>
           <button type="button" id="navImportYtm" class="home-nav-item">
-            <span class="home-nav-ico" aria-hidden="true">🔗</span>
+            <span class="home-nav-ico" aria-hidden="true">
+              <svg class="ui-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11.2 4.7"/><path d="M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07l1.6-1.6"/></svg>
+            </span>
             <span>Impor Playlist (YTM / Spotify)</span>
           </button>
         </nav>
@@ -130,16 +142,20 @@
 
             <div class="home-onboarding-actions">
               <label for="audioFileInput" class="home-cta-primary" role="button" tabindex="0">
-                <span>📄 Unggah File MP3</span>
+                <svg class="ui-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+                <span>Unggah File MP3</span>
               </label>
               <label for="folderUploadInput" id="btnUploadFolderBanner" class="home-cta-secondary" role="button" tabindex="0">
-                <span>📁 Unggah Folder Musik</span>
+                <svg class="ui-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg>
+                <span>Unggah Folder Musik</span>
               </label>
               <button type="button" id="btnOnboardingImportYtm" class="home-cta-secondary">
-                <span>🔗 Impor Playlist <span class="home-cta-long">(YTM / Spotify)</span></span>
+                <svg class="ui-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11.2 4.7"/><path d="M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07l1.6-1.6"/></svg>
+                <span>Impor Playlist <span class="home-cta-long">(YTM / Spotify)</span></span>
               </button>
               <button type="button" id="btnSetupCuratedMedia" class="home-cta-secondary">
-                <span>⬇ Lengkapi Audio 14 Lagu Kurasi</span>
+                <svg class="ui-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span>Lengkapi Audio 14 Lagu Kurasi</span>
               </button>
             </div>
 
@@ -219,11 +235,21 @@
       </div>
 
       <div class="home-player-right">
-        <button type="button" id="homeBtnLyrics" class="home-player-chip" title="Buka Panel Lirik (T)">🎤 <span>Lirik</span></button>
-        <button type="button" id="homeBtnStudio" class="home-player-chip" title="Buka Studio Audio & Sync (D)">🎛️ <span>Studio</span></button>
-        <button type="button" id="homeBtnVisual2d" class="home-player-chip" title="Pilih 18 Panggung Visual 2D">🎨 <span>Visual 2D</span></button>
+        <button type="button" id="homeBtnLyrics" class="home-player-chip" title="Buka Panel Lirik (T)">
+          <svg class="ui-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+          <span>Lirik</span>
+        </button>
+        <button type="button" id="homeBtnStudio" class="home-player-chip" title="Buka Studio Audio &amp; Sync (D)">
+          <svg class="ui-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="2" y1="14" x2="6" y2="14"/><line x1="10" y1="8" x2="14" y2="8"/><line x1="18" y1="16" x2="22" y2="16"/></svg>
+          <span>Studio</span>
+        </button>
+        <button type="button" id="homeBtnVisual2d" class="home-player-chip" title="Pilih 18 Panggung Visual 2D">
+          <svg class="ui-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+          <span>Visual 2D</span>
+        </button>
         <button type="button" id="homeBtnOpenStage" class="home-stage-btn" title="Masuk ke Panggung Sinema Layar Penuh (H)">
-          <span>⛶ Panggung<span class="home-stage-btn-long"> Sinema</span></span>
+          <svg class="ui-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+          <span>Panggung<span class="home-stage-btn-long"> Sinema</span></span>
         </button>
       </div>
     </footer>
@@ -231,19 +257,27 @@
     <!-- Compact Mobile Bottom Navigation Bar (< 768px) -->
     <nav id="homeMobileNav" class="home-mobile-nav" aria-label="Navigasi Cepat Mobile">
       <button type="button" id="mobNavHome" class="home-mobile-nav-btn active" aria-current="page">
-        <span class="home-mobile-nav-ico" aria-hidden="true">🏠</span>
+        <span class="home-mobile-nav-ico" aria-hidden="true">
+          <svg class="ui-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>
+        </span>
         <span>Beranda</span>
       </button>
       <button type="button" id="mobNavStage" class="home-mobile-nav-btn">
-        <span class="home-mobile-nav-ico" aria-hidden="true">🎬</span>
+        <span class="home-mobile-nav-ico" aria-hidden="true">
+          <svg class="ui-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="7" y1="4" x2="7" y2="20"/><line x1="17" y1="4" x2="17" y2="20"/><line x1="2" y1="12" x2="22" y2="12"/></svg>
+        </span>
         <span>Panggung</span>
       </button>
       <button type="button" id="mobNavStudio" class="home-mobile-nav-btn">
-        <span class="home-mobile-nav-ico" aria-hidden="true">🎛️</span>
+        <span class="home-mobile-nav-ico" aria-hidden="true">
+          <svg class="ui-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="2" y1="14" x2="6" y2="14"/><line x1="10" y1="8" x2="14" y2="8"/><line x1="18" y1="16" x2="22" y2="16"/></svg>
+        </span>
         <span>Studio</span>
       </button>
       <label for="audioFileInput" id="mobNavUpload" class="home-mobile-nav-btn" role="button" tabindex="0">
-        <span class="home-mobile-nav-ico" aria-hidden="true">📤</span>
+        <span class="home-mobile-nav-ico" aria-hidden="true">
+          <svg class="ui-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        </span>
         <span>Unggah</span>
       </label>
     </nav>
@@ -323,19 +357,22 @@
             </div>
             <span class="jukebox-result-count" id="jukeboxResultCount" role="status" aria-live="polite">14 lagu</span>
             <label for="audioFileInput" class="jukebox-upload-btn" title="Muat berkas MP3 Anda sendiri">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <svg class="ui-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
               <span>File MP3</span>
             </label>
             <label for="folderUploadInput" class="jukebox-upload-btn" title="Muat seluruh folder musik lokal ke antrean">
-              <span>📁 Folder</span>
+              <svg class="ui-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg>
+              <span>Folder</span>
             </label>
             <input type="file" id="audioFileInput" accept="audio/*" multiple hidden>
             <input type="file" id="folderUploadInput" webkitdirectory directory multiple accept="audio/*" hidden>
             <button type="button" id="btnOpenTapSyncJukebox" class="jukebox-upload-btn jukebox-sync-cta" title="Buat &amp; sinkronkan lirik karaoke (Tap-to-Sync Studio)">
-              <span>✨ Buat / Sync Lirik</span>
+              <svg class="ui-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/></svg>
+              <span>Buat / Sync Lirik</span>
             </button>
             <button type="button" id="btnOpenLyricSearchJukebox" class="jukebox-upload-btn" title="Cari &amp; unduh lirik otomatis dari LRCLIB">
-              <span>🔍 Cari &amp; Unduh Lirik</span>
+              <svg class="ui-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <span>Cari &amp; Unduh Lirik</span>
             </button>
             <button type="button" id="btnCloseGateway" class="jukebox-close-btn" aria-label="Tutup Anthology Library (Esc)" title="Tutup (Esc)">✕</button>
           </div>
@@ -517,9 +554,18 @@
 
     <!-- 3 Clean Tab Navigation Buttons -->
     <nav class="studio-tabs-nav" role="tablist" aria-label="Kategori Pengaturan Studio">
-      <button type="button" class="studio-tab-nav-btn active" role="tab" id="tabBtnAudio" aria-selected="true" aria-controls="studioTabAudio" data-studio-tab="audio">🎛️ Audio &amp; Sync</button>
-      <button type="button" class="studio-tab-nav-btn" role="tab" id="tabBtnVisual" aria-selected="false" aria-controls="studioTabVisual" data-studio-tab="visual">🎨 Visual 2D</button>
-      <button type="button" class="studio-tab-nav-btn" role="tab" id="tabBtnExport" aria-selected="false" aria-controls="studioTabExport" data-studio-tab="export">📤 Ekspor &amp; Lirik</button>
+      <button type="button" class="studio-tab-nav-btn active" role="tab" id="tabBtnAudio" aria-selected="true" aria-controls="studioTabAudio" data-studio-tab="audio">
+        <svg class="ui-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="2" y1="14" x2="6" y2="14"/><line x1="10" y1="8" x2="14" y2="8"/><line x1="18" y1="16" x2="22" y2="16"/></svg>
+        <span>Audio &amp; Sync</span>
+      </button>
+      <button type="button" class="studio-tab-nav-btn" role="tab" id="tabBtnVisual" aria-selected="false" aria-controls="studioTabVisual" data-studio-tab="visual">
+        <svg class="ui-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+        <span>Visual 2D</span>
+      </button>
+      <button type="button" class="studio-tab-nav-btn" role="tab" id="tabBtnExport" aria-selected="false" aria-controls="studioTabExport" data-studio-tab="export">
+        <svg class="ui-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+        <span>Ekspor &amp; Lirik</span>
+      </button>
     </nav>
 
     <!-- Tab 1: Audio & Sync Panel -->
@@ -594,22 +640,30 @@
         <span class="studio-ctrl-label">TAMPILAN BIOSKOP &amp; KENYAMANAN BACA</span>
         <div class="studio-chip-row">
           <button type="button" id="btnToggleLetterbox" class="hud-chip active" aria-pressed="true" aria-label="Toggle Dynamic Cinema Letterbox" title="Dynamic 35mm Cinema Letterbox">
-            <span>🎬 Letterbox: ON</span>
+            <svg class="ui-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="2" y1="8" x2="22" y2="8"/><line x1="2" y1="16" x2="22" y2="16"/></svg>
+            <span>Letterbox: ON</span>
           </button>
           <button type="button" id="btnToggleExtraReactive" class="hud-chip" aria-pressed="false" aria-label="Toggle Efek Reaktif Ekstra" title="Aktifkan/nonaktifkan pendar kilat beat flash agar pembacaan lirik tetap tenang dan nyaman">
             <span class="chip-dot"></span>
-            <span id="extraReactiveStatusText">✨ Efek Ekstra: OFF</span>
+            <span id="extraReactiveStatusText">Efek Ekstra: OFF</span>
           </button>
         </div>
       </div>
 
       <div class="studio-ctrl-group">
         <div class="studio-ctrl-head">
-          <span class="studio-ctrl-label">🎨 18 PANGGUNG 2D SINEMATIK</span>
-          <button type="button" id="btnRandomScene2d" class="studio-btn-random" title="Pilih panggung 2D secara acak">🎲 Acak Panggung</button>
+          <span class="studio-ctrl-label">
+            <svg class="ui-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+            <span>18 PANGGUNG 2D SINEMATIK</span>
+          </span>
+          <button type="button" id="btnRandomScene2d" class="studio-btn-random" title="Pilih panggung 2D secara acak">
+            <svg class="ui-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+            <span>Acak Panggung</span>
+          </button>
         </div>
         <button type="button" class="studio-seg-btn studio-scene-btn-auto" data-scene-2d="auto" aria-pressed="false" title="Auto: Otomatis mengikuti genre &amp; dinamika lagu">
-          <span>✨ Auto (Otomatis Sesuai Lagu)</span>
+          <svg class="ui-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/></svg>
+          <span>Auto (Otomatis Sesuai Lagu)</span>
         </button>
         <div class="studio-scene-grid" role="group" aria-label="18 Varian Panggung 2D">
           <button type="button" class="studio-scene-item-btn" data-scene-2d="kinetic-prism" title="Kinetic Prism: Laser speed streaks &amp; beat chevrons"><span class="scene-item-icon">⚡</span><span class="scene-item-name">Kinetic Prism</span></button>
@@ -640,10 +694,12 @@
         <span class="studio-ctrl-label">TAMPILAN &amp; BIOSKOP</span>
         <div class="studio-chip-row">
           <button type="button" id="btnToggleTranslation" class="hud-chip active" aria-pressed="true" aria-label="Tampilkan atau sembunyikan terjemahan lirik" title="Terjemahan Lirik">
-            <span>🌐 Terjemahan: ON</span>
+            <svg class="ui-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            <span>Terjemahan: ON</span>
           </button>
           <button type="button" id="btnCinemaMode" class="hud-chip" aria-label="Mode bioskop layar penuh (Shortcut F)" title="Mode Bioskop (F)">
-            <span>🖥️ Mode Bioskop</span>
+            <svg class="ui-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+            <span>Mode Bioskop</span>
           </button>
         </div>
       </div>
@@ -652,16 +708,20 @@
         <span class="studio-ctrl-label">QUOTE CARD PNG &amp; SHARE</span>
         <div class="studio-export-grid">
           <button type="button" id="btnQuoteCard" class="hud-chip" aria-label="Unduh kartu kutipan lirik PNG (Shortcut Q)" title="Quote Card PNG (Q)">
-            <span>🖼️ Unduh Quote Card</span>
+            <svg class="ui-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            <span>Unduh Quote Card</span>
           </button>
           <button type="button" id="btnQuoteRatio" class="hud-chip" aria-label="Ganti rasio Quote Card (9:16 Story / 1:1 Feed)" title="Ganti Rasio Quote Card">
-            <span id="quoteRatioLabel">📐 Rasio: 9:16</span>
+            <svg class="ui-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></svg>
+            <span id="quoteRatioLabel">Rasio: 9:16</span>
           </button>
           <button type="button" id="btnCopyQuoteCard" class="hud-chip" aria-label="Salin gambar kartu kutipan ke papan klip" title="Salin Quote Card (Clipboard)">
-            <span>📋 Salin Quote Card</span>
+            <svg class="ui-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span>Salin Quote Card</span>
           </button>
           <button type="button" id="btnShareMoment" class="hud-chip" aria-label="Salin tautan momen &amp; timestamp" title="Bagikan Momen">
-            <span>🔗 Bagikan Momen</span>
+            <svg class="ui-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11.2 4.7"/><path d="M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07l1.6-1.6"/></svg>
+            <span>Bagikan Momen</span>
           </button>
         </div>
       </div>
@@ -670,10 +730,12 @@
         <span class="studio-ctrl-label">LIRIK &amp; STUDIO SINKRONISASI</span>
         <div class="studio-chip-row">
           <button type="button" id="btnExportLrc" class="hud-chip" aria-label="Unduh file lirik .LRC lagu aktif" title="Ekspor Lirik (.LRC)">
-            <span>📄 Ekspor Lirik (.LRC)</span>
+            <svg class="ui-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            <span>Ekspor Lirik (.LRC)</span>
           </button>
           <button type="button" id="btnOpenTapSyncPopover" class="hud-chip" aria-label="Buka Tap-to-Sync Lyric Studio" title="Tap-to-Sync Studio">
-            <span>✨ Tap-to-Sync Studio</span>
+            <svg class="ui-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/></svg>
+            <span>Tap-to-Sync Studio</span>
           </button>
         </div>
       </div>

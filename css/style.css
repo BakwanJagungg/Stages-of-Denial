@@ -1539,16 +1539,6 @@ html.modal-open {
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 0.25rem 0.5rem 1.25rem 0.1rem;
-  scrollbar-width: thin;
-  scrollbar-color: var(--accent-primary) rgba(255, 255, 255, 0.05);
-}
-
-.tracks-grid::-webkit-scrollbar {
-  width: 6px;
-}
-.tracks-grid::-webkit-scrollbar-thumb {
-  background: var(--accent-primary);
-  border-radius: 10px;
 }
 
 /* Compact Horizontal Library Card (56x56px Cover + Metadata) */
@@ -2073,7 +2063,11 @@ input[type="range"]:focus-visible {
 
 .studio-tab-nav-btn {
   flex: 1;
-  padding: 0.42rem 0.3rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.34rem;
+  padding: 0.42rem 0.35rem;
   font-size: 0.72rem;
   font-weight: 600;
   text-align: center;
@@ -2134,6 +2128,9 @@ input[type="range"]:focus-visible {
 }
 
 .studio-btn-random {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
   font-size: 0.68rem;
   font-weight: 600;
   padding: 0.22rem 0.55rem;
@@ -2154,6 +2151,9 @@ input[type="range"]:focus-visible {
   width: 100%;
   margin-bottom: 0.45rem;
   padding: 0.36rem 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.36rem;
   text-align: center;
   justify-content: center;
 }
@@ -5207,27 +5207,28 @@ body.view-stage .home-shell {
    v2.1.0 CINEMA STAGE ALBUM CARD, AUTO-FADE HUD & HOME POLISH
    ============================================================ */
 
-/* Floating Glass Album Card (Cinema Stage bottom-left identity) */
+/* Floating Glass Album Card (Locked stably at bottom-left Dock Mode) */
 .stage-album-card {
   position: fixed;
-  left: 1.4rem;
-  bottom: calc(4.2rem + var(--letterbox-h, 0px));
+  left: 24px;
+  bottom: 88px;
   z-index: 23;
   display: flex;
   align-items: center;
-  gap: 0.78rem;
-  max-width: min(320px, calc(100vw - 2.8rem));
-  padding: 0.56rem 0.85rem 0.56rem 0.56rem;
+  gap: 0.85rem;
+  max-width: min(336px, calc(100vw - 48px));
+  padding: 0.58rem 0.92rem 0.58rem 0.58rem;
   border-radius: 14px;
-  background: rgba(15, 17, 24, 0.74);
+  background: rgba(15, 17, 24, 0.76);
   border: 1px solid rgba(242, 239, 233, 0.14);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
+  --stage-cover-glow: color-mix(in oklab, var(--accent-primary, #D65A70) 38%, transparent);
   box-shadow:
-    0 14px 36px rgba(0, 0, 0, 0.58),
-    0 0 28px color-mix(in oklab, var(--accent-primary, #D65A70) 26%, transparent);
+    0 16px 40px rgba(0, 0, 0, 0.62),
+    0 0 36px var(--stage-cover-glow);
   pointer-events: auto;
-  transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), bottom 0.5s ease;
+  transition: opacity 0.3s ease, transform 0.3s ease;
 }
 
 body.view-home .stage-album-card,
@@ -5250,9 +5251,9 @@ body.scene-pure-visualizer .stage-album-card:hover {
 }
 
 .stage-album-cover-wrap {
-  width: 56px;
-  height: 56px;
-  border-radius: 8px;
+  width: 76px;
+  height: 76px;
+  border-radius: 10px;
   overflow: hidden;
   flex-shrink: 0;
   background: #141722;
@@ -5507,16 +5508,16 @@ body.jukebox-modal-open .audio-toast:not(.has-action) {
   }
 
   .stage-album-card {
-    left: 0.85rem;
-    bottom: calc(3.2rem + var(--letterbox-h, 0px));
-    max-width: calc(100vw - 1.7rem);
+    left: 14px;
+    bottom: 56px;
+    max-width: calc(100vw - 28px);
     padding: 0.42rem 0.68rem 0.42rem 0.42rem;
     gap: 0.58rem;
   }
 
   .stage-album-cover-wrap {
-    width: 44px;
-    height: 44px;
+    width: 48px;
+    height: 48px;
   }
 
   .stage-album-title {
@@ -5591,65 +5592,103 @@ body.view-home .stage-cover-backdrop {
   }
 }
 
-/* Adaptive Hero-to-Dock Album Card (#stageAlbumCard) */
-.stage-album-card {
-  --stage-cover-glow: color-mix(in oklab, var(--accent-primary, #D65A70) 38%, transparent);
-  box-shadow:
-    0 16px 40px rgba(0, 0, 0, 0.62),
-    0 0 36px var(--stage-cover-glow);
-  transition:
-    left 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-    bottom 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-    padding 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-    border-radius 0.45s ease,
-    opacity 0.35s ease;
+/* Minimalist SVG Icons & Custom Dark Glass Scrollbar (v2.3.1) */
+.ui-svg-ico {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  display: inline-block;
+  vertical-align: middle;
 }
 
-.stage-album-cover-wrap {
-  width: 68px;
-  height: 68px;
-  border-radius: 10px;
-  transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1), height 0.5s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.45s ease;
+.home-nav-ico svg {
+  width: 17px;
+  height: 17px;
 }
 
-/* Hero Mode: Centered prominent album anchor during instrumental interludes / pre-vocal intro */
-body.stage-album-hero:not(.view-home):not(.ending-outro-active) .stage-album-card {
-  left: 50%;
-  bottom: 50%;
-  transform: translate(-50%, 34%);
-  flex-direction: column;
+.home-mobile-nav-ico svg {
+  width: 19px;
+  height: 19px;
+}
+
+.studio-ctrl-label {
+  display: inline-flex;
   align-items: center;
-  text-align: center;
-  gap: 0.85rem;
-  max-width: min(320px, 86vw);
-  padding: 1.35rem 1.75rem;
-  border-radius: 20px;
-  background: rgba(15, 17, 25, 0.78);
-  border-color: rgba(242, 239, 233, 0.16);
-  box-shadow:
-    0 24px 64px rgba(0, 0, 0, 0.68),
-    0 0 58px var(--stage-cover-glow);
+  gap: 0.35rem;
 }
 
-body.stage-album-hero:not(.view-home):not(.ending-outro-active) .stage-album-cover-wrap {
-  width: 140px;
-  height: 140px;
-  border-radius: 16px;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), 0 0 28px var(--stage-cover-glow);
+.home-sidebar,
+.home-genre-list,
+.home-main,
+#lyricDrawer,
+.lyric-drawer-list,
+#studioPopover,
+.studio-tab-panel,
+.studio-scene-grid,
+#tracksGrid,
+#playlistGrid,
+.tracks-grid {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
 }
 
-body.stage-album-hero:not(.view-home):not(.ending-outro-active) .stage-album-info {
-  align-items: center;
-  gap: 0.2rem;
+.home-sidebar::-webkit-scrollbar,
+.home-genre-list::-webkit-scrollbar,
+.home-main::-webkit-scrollbar,
+#lyricDrawer::-webkit-scrollbar,
+.lyric-drawer-list::-webkit-scrollbar,
+#studioPopover::-webkit-scrollbar,
+.studio-tab-panel::-webkit-scrollbar,
+.studio-scene-grid::-webkit-scrollbar,
+#tracksGrid::-webkit-scrollbar,
+#playlistGrid::-webkit-scrollbar,
+.tracks-grid::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
 }
 
-body.stage-album-hero:not(.view-home):not(.ending-outro-active) .stage-album-title {
-  font-size: 1.14rem;
+.home-sidebar::-webkit-scrollbar-track,
+.home-genre-list::-webkit-scrollbar-track,
+.home-main::-webkit-scrollbar-track,
+#lyricDrawer::-webkit-scrollbar-track,
+.lyric-drawer-list::-webkit-scrollbar-track,
+#studioPopover::-webkit-scrollbar-track,
+.studio-tab-panel::-webkit-scrollbar-track,
+.studio-scene-grid::-webkit-scrollbar-track,
+#tracksGrid::-webkit-scrollbar-track,
+#playlistGrid::-webkit-scrollbar-track,
+.tracks-grid::-webkit-scrollbar-track {
+  background: transparent;
 }
 
-body.stage-album-hero:not(.view-home):not(.ending-outro-active) .stage-album-artist {
-  font-size: 0.86rem;
+.home-sidebar::-webkit-scrollbar-thumb,
+.home-genre-list::-webkit-scrollbar-thumb,
+.home-main::-webkit-scrollbar-thumb,
+#lyricDrawer::-webkit-scrollbar-thumb,
+.lyric-drawer-list::-webkit-scrollbar-thumb,
+#studioPopover::-webkit-scrollbar-thumb,
+.studio-tab-panel::-webkit-scrollbar-thumb,
+.studio-scene-grid::-webkit-scrollbar-thumb,
+#tracksGrid::-webkit-scrollbar-thumb,
+#playlistGrid::-webkit-scrollbar-thumb,
+.tracks-grid::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  transition: background-color 0.2s ease;
+}
+
+.home-sidebar::-webkit-scrollbar-thumb:hover,
+.home-genre-list::-webkit-scrollbar-thumb:hover,
+.home-main::-webkit-scrollbar-thumb:hover,
+#lyricDrawer::-webkit-scrollbar-thumb:hover,
+.lyric-drawer-list::-webkit-scrollbar-thumb:hover,
+#studioPopover::-webkit-scrollbar-thumb:hover,
+.studio-tab-panel::-webkit-scrollbar-thumb:hover,
+.studio-scene-grid::-webkit-scrollbar-thumb:hover,
+#tracksGrid::-webkit-scrollbar-thumb:hover,
+#playlistGrid::-webkit-scrollbar-thumb:hover,
+.tracks-grid::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-primary, #D65A70);
 }
 
 /* Adaptive Kinetic Stage shift when Studio Popover or Lyric Drawer is open on Desktop */

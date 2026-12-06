@@ -299,7 +299,7 @@ setAudioFallbackHandler((track) => {
     'Audio MP3 belum tersedia secara lokal — sedang memutar Ambient Preview.',
     6500,
     {
-      label: '📤 Pilih MP3',
+      label: 'Pilih MP3',
       onClick: () => document.getElementById('audioFileInput')?.click(),
     }
   );

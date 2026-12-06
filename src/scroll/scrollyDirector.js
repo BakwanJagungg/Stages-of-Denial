@@ -45,7 +45,6 @@ import {
   getPreloadedSubtitles,
   getCurrentLyricSlot,
   getLyricSignalStatus,
-  hasActiveVocalLyric,
 } from '../lyrics/karaokeEngine.js';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -937,12 +936,10 @@ function syncLoop() {
 
     const shouldLetterbox = (isClimax || isCinemaIdle) && !isUserInteracting && !isModalOpen;
     const shouldAutoFadeHud = !isHomeView && isAudioPlaying() && !isModalOpen && !isUserInteracting && isCinemaIdle;
-    const isHeroAlbum = !isHomeView && !endingOutroActive && !hasActiveVocalLyric();
     document.body.classList.toggle('letterbox-engaged', shouldLetterbox);
     document.body.classList.toggle('cinema-letterbox-active', shouldLetterbox);
     document.body.classList.toggle('cinema-idle-mode', shouldLetterbox && isCinemaIdle);
     document.body.classList.toggle('stage-hud-idle', shouldAutoFadeHud);
-    document.body.classList.toggle('stage-album-hero', isHeroAlbum);
 
     if (upNextSyncCb) {
       upNextSyncCb({ effectiveTime, duration, activeTrackId: activeTrack.id });
