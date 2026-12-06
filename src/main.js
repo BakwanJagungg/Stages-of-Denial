@@ -24,6 +24,9 @@ import {
   getSleepTimerState,
   registerMediaSessionHandlers,
   updateMediaSessionMetadata,
+  setAudioFallbackHandler,
+  setActiveAudioTrackMeta,
+  isAmbientFallbackActive,
 } from './audio/audioEngine.js';
 import {
   initVisualizer,
@@ -70,9 +73,11 @@ import {
   clearABLoop,
   getABLoopState,
   startSyncLoop,
+  setHomePlaybackSyncCallback,
 } from './scroll/scrollyDirector.js';
 import { initStudioHud, showToast, formatLoopSec } from './ui/studioHud.js';
 import { initJukeboxModal } from './ui/jukeboxModal.js';
+import { initHomeView } from './ui/homeView.js';
 import { initTapSyncStudio } from './lyrics/tapSyncStudio.js';
 import { initLyricSearchModal } from './lyrics/lyricSearchModal.js';
 
@@ -83,6 +88,7 @@ let activeGenreFilter = 'all';
 let upNextQueue = [];
 
 let jukeboxCtrl = null;
+let homeCtrl = null;
 let hudCtrl = null;
 let tapSyncCtrl = null;
 let lyricSearchCtrl = null;
@@ -149,9 +155,14 @@ async function selectTrack(track, customFile = null, initialTime = 0, autoStartP
   resetCrossfadeFilter(0.15);
   currentActiveTrackId = track.id;
   currentActiveTrack = track;
+  setActiveAudioTrackMeta(track);
 
   setLyricOffsetTrack(track.id);
   setActiveTrack(track);
+  if (customFile) {
+    homeCtrl?.markTrackAudioStatus(track.id, true);
+  }
+  homeCtrl?.syncTrackUi(track);
 
   const outroTitleEl = document.getElementById('outroTrackTitle');
   if (outroTitleEl) outroTitleEl.textContent = `${track.title} · Selesai`;
@@ -168,12 +179,15 @@ async function selectTrack(track, customFile = null, initialTime = 0, autoStartP
 
   if (autoStartPlayback) {
     startVisualizer();
+    if (customFile || homeCtrl?.getCurrentView() === 'home') {
+      homeCtrl?.enterStageView();
+    }
   }
   jukeboxCtrl?.setModalOpenState(false);
 
   const [resolvedSubs] = await Promise.all([
     Array.isArray(track.subtitles) ? Promise.resolve(track.subtitles) : loadTrackLyrics(track),
-    switchTrack(track, customFile, initialTime),
+    switchTrack(track, customFile, initialTime, autoStartPlayback),
   ]);
 
   if (currentActiveTrackId === track.id && !Array.isArray(track.subtitles)) {
@@ -228,14 +242,63 @@ jukeboxCtrl = initJukeboxModal({
   setTracks: (next) => {
     tracksData = Array.isArray(next) ? next : tracksData;
     hudCtrl?.refreshGenreOptions();
+    homeCtrl?.refresh();
+    homeCtrl?.syncMediaStatus();
   },
   getActiveTrackId: () => currentActiveTrackId,
   selectTrack,
-  onTracksUpdated: () => hudCtrl?.refreshGenreOptions(),
+  onTracksUpdated: () => {
+    hudCtrl?.refreshGenreOptions();
+    homeCtrl?.refresh();
+  },
   getUpNextQueue,
   onEnqueueNext: enqueueTrackNext,
   onClearQueue: clearUpNextQueue,
   onTrackDeleted: removeQueueTrackById,
+});
+
+setActiveAudioTrackMeta(currentActiveTrack);
+
+homeCtrl = initHomeView({
+  getTracks: () => tracksData,
+  getActiveTrack: () => currentActiveTrack,
+  selectTrack,
+  onOpenStage: () => startVisualizer(),
+  onOpenLibrary: () => {
+    jukeboxCtrl?.setActiveJukeboxTab('installed');
+    jukeboxCtrl?.setModalOpenState(true);
+  },
+  onOpenPlaylistImport: () => {
+    jukeboxCtrl?.setActiveJukeboxTab('playlist');
+    jukeboxCtrl?.setModalOpenState(true);
+  },
+  onOpenTapSync: () => tapSyncCtrl?.open(),
+  onToggleLyrics: () => {
+    const open = toggleLyricDrawer();
+    showToast(open ? '📜 Panel Lirik: TERBUKA' : '📜 Panel Lirik: TERTUTUP');
+  },
+  onOpenStudioTab: (tabKey) => hudCtrl?.openStudioTab(tabKey),
+  onPlayNext: () => hudCtrl?.playNextTrack(),
+  onPlayPrev: () => hudCtrl?.playPreviousTrack(),
+  onToggleShuffle: () => hudCtrl?.toggleShuffle(),
+  onCycleRepeat: () => hudCtrl?.cycleRepeatMode(),
+  onSeek: (sec) => seekPlayback(sec),
+  onEnqueueNext: enqueueTrackNext,
+});
+
+setHomePlaybackSyncCallback((payload) => homeCtrl?.syncPlaybackProgress(payload));
+
+setAudioFallbackHandler((track) => {
+  if (track?.id) homeCtrl?.markTrackAudioStatus(track.id, false);
+  homeCtrl?.syncTrackUi(currentActiveTrack);
+  showToast(
+    'Audio MP3 belum tersedia secara lokal — sedang memutar Ambient Preview.',
+    6500,
+    {
+      label: '📤 Pilih MP3',
+      onClick: () => document.getElementById('audioFileInput')?.click(),
+    }
+  );
 });
 
 tapSyncCtrl = initTapSyncStudio({
@@ -297,6 +360,8 @@ if (import.meta.env.DEV) {
         tracksData = fresh;
         hudCtrl?.refreshGenreOptions();
         jukeboxCtrl?.renderTracksGrid();
+        homeCtrl?.refresh();
+        homeCtrl?.syncMediaStatus();
       }
     })
     .catch(() => {});
@@ -324,6 +389,7 @@ initVisualizer();
   const matched = tracksData.find((t) => t.id === trackParam);
   if (!matched) return;
   const rawT = Number(params.get('t'));
+  homeCtrl?.enterStageView();
   selectTrack(matched, null, Number.isFinite(rawT) && rawT > 0 ? rawT : 0, false);
 })();
 
@@ -348,6 +414,11 @@ window.addEventListener('keydown', (e) => {
     case 'KeyF':
       e.preventDefault();
       hudCtrl?.toggleCinemaMode();
+      break;
+    case 'KeyH':
+      e.preventDefault();
+      if (homeCtrl?.getCurrentView() === 'home') homeCtrl.enterStageView();
+      else homeCtrl?.enterHomeView();
       break;
     case 'KeyL':
       e.preventDefault();
@@ -508,5 +579,7 @@ if (typeof window !== 'undefined') {
       }
     },
     setAmbientIdleDelayMs: (ms) => hudCtrl?.setAmbientIdleDelayMs?.(ms),
+    isAmbientFallbackActive,
   };
+  window.__homeView = homeCtrl;
 }

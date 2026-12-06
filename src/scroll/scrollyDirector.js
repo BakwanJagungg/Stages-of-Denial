@@ -115,10 +115,16 @@ let storyHiddenForVocal = false;
 let endingOutroActive = false;
 let lastDirectorUpdateMs = 0;
 let upNextSyncCb = null;
+let homePlaybackSyncCb = null;
 
 /** Register Smart "Up Next" sync callback invoked cleanly inside main sync loop. */
 export function setUpNextSyncCallback(cb) {
   upNextSyncCb = typeof cb === 'function' ? cb : null;
+}
+
+/** Register Home Bottom Player sync callback invoked cleanly inside main sync loop. */
+export function setHomePlaybackSyncCallback(cb) {
+  homePlaybackSyncCb = typeof cb === 'function' ? cb : null;
 }
 
 let activeTrack = {
@@ -471,12 +477,12 @@ window.addEventListener('mousemove', markUserActive, { passive: true });
 window.addEventListener('mousedown', markUserActive, { passive: true });
 window.addEventListener('touchstart', markUserActive, { passive: true });
 
-/** Check if an event target belongs to studio popover, lyric drawer, or interactive modals */
+/** Check if an event target belongs to home shell, studio popover, lyric drawer, or interactive modals */
 export function isWithinScrollableOverlay(target) {
   if (!target || !(target instanceof Element)) return false;
   return Boolean(
     target.closest(
-      '#studioPopover, #lyricDrawer, #jukeboxOverlay, #tapSyncOverlay, #lyricSearchOverlay, .custom-select-dropdown, .cselect-menu, .cselect-options, .modal-overlay, .quote-modal-overlay, [data-lenis-prevent]'
+      '#homeShell, #homeMain, #homeSidebar, #studioPopover, #lyricDrawer, #gatewayOverlay, #jukeboxOverlay, #tapSyncOverlay, #lyricSearchOverlay, .custom-select-dropdown, .cselect-menu, .cselect-options, .modal-overlay, .quote-modal-overlay, [data-lenis-prevent]'
     )
   );
 }
@@ -735,6 +741,15 @@ function syncLoop() {
     if (hudTimeDuration) hudTimeDuration.textContent = formatTime(duration);
     if (hudProgressFill) hudProgressFill.style.width = `${(effectiveProgress * 100).toFixed(2)}%`;
 
+    if (homePlaybackSyncCb) {
+      homePlaybackSyncCb({
+        currentTime: effectiveTime,
+        duration,
+        progress: effectiveProgress,
+        playing: isAudioPlaying(),
+      });
+    }
+
     syncLyricDrawerActive(effectiveTime);
 
     const cinemaProgressFill = document.getElementById('cinemaProgressFill');
@@ -751,9 +766,10 @@ function syncLoop() {
     document.body.classList.toggle('is-playing', isAudioPlaying());
     document.body.classList.toggle('is-scrolled', curScrollY > 30);
 
+    const isHomeView = document.body.classList.contains('view-home');
     updateAutoScrollCountdownUi(nowMs);
 
-    if (isAudioPlaying() && isAutoScroll && !isUserInteracting) {
+    if (!isHomeView && isAudioPlaying() && isAutoScroll && !isUserInteracting) {
       const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
       if (maxScroll > 0) lenis.scrollTo(effectiveProgress * maxScroll, { immediate: false, lerp: 0.05 });
     }
@@ -793,7 +809,7 @@ function syncLoop() {
     const isDrawerOpen = Boolean(document.getElementById('lyricDrawer') && !document.getElementById('lyricDrawer').hidden);
     const isTapSyncOpen = Boolean(document.getElementById('tapSyncOverlay') && !document.getElementById('tapSyncOverlay').classList.contains('hidden'));
     const isLyricSearchOpen = Boolean(document.getElementById('lyricSearchOverlay') && !document.getElementById('lyricSearchOverlay').classList.contains('hidden'));
-    const isModalOpen = isGatewayOpen || isStudioOpen || isDrawerOpen || isTapSyncOpen || isLyricSearchOpen;
+    const isModalOpen = isHomeView || isGatewayOpen || isStudioOpen || isDrawerOpen || isTapSyncOpen || isLyricSearchOpen;
 
     const shouldLetterbox = (isClimax || isCinemaIdle) && !isUserInteracting && !isModalOpen;
     document.body.classList.toggle('letterbox-engaged', shouldLetterbox);

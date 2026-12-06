@@ -42,10 +42,149 @@ let vinylCrackleActive = false;
 
 let activeCustomObjectUrl = null;
 let switchToken = 0;
+let lastAutoPlayRequested = false;
 let onTrackEndedHandler = null;
+let onAudioFallbackHandler = null;
 let playbackSpeed = 1.0;
 let currentTrackConfig = null;
 let filterSweepActive = false;
+
+// Built-in Generative Ambient Pad Fallback (active when local MP3 is missing)
+let ambientFallbackActive = false;
+let ambientPlaying = false;
+let ambientDuration = 240;
+let ambientElapsed = 0;
+let ambientAnchorMs = 0;
+let ambientNodes = null;
+let ambientFallbackNotifiedForTrack = '';
+
+export function setAudioFallbackHandler(fn) {
+  onAudioFallbackHandler = typeof fn === 'function' ? fn : null;
+}
+
+export function setActiveAudioTrackMeta(track) {
+  currentTrackConfig = track || null;
+}
+
+export function isAmbientFallbackActive() {
+  return ambientFallbackActive;
+}
+
+function resolveTrackDuration(trackConfig) {
+  const d = Number(trackConfig?.duration);
+  if (Number.isFinite(d) && d > 10) return d;
+  const acts = trackConfig?.acts;
+  if (Array.isArray(acts) && acts.length > 0) {
+    const end = Number(acts[acts.length - 1]?.endTime);
+    if (Number.isFinite(end) && end > 10) return end;
+  }
+  return 240;
+}
+
+function stopAmbientPad() {
+  if (!ambientNodes) return;
+  try {
+    ambientNodes.oscs.forEach((o) => {
+      try { o.stop(); o.disconnect(); } catch {}
+    });
+    ambientNodes.lfo?.stop();
+    ambientNodes.lfo?.disconnect();
+    ambientNodes.lfoGain?.disconnect();
+    ambientNodes.filter?.disconnect();
+    ambientNodes.padGain?.disconnect();
+  } catch {}
+  ambientNodes = null;
+}
+
+function startAmbientPad() {
+  if (!audioCtx || !analyser) return;
+  stopAmbientPad();
+  const now = audioCtx.currentTime;
+  const padGain = audioCtx.createGain();
+  padGain.gain.setValueAtTime(0.0001, now);
+  padGain.gain.setTargetAtTime(0.14, now, 0.45);
+
+  const filter = audioCtx.createBiquadFilter();
+  filter.type = 'lowpass';
+  filter.frequency.setValueAtTime(520, now);
+  filter.Q.setValueAtTime(1.1, now);
+
+  const lfo = audioCtx.createOscillator();
+  lfo.type = 'sine';
+  lfo.frequency.setValueAtTime(0.11, now);
+  const lfoGain = audioCtx.createGain();
+  lfoGain.gain.setValueAtTime(220, now);
+  lfo.connect(lfoGain);
+  lfoGain.connect(filter.frequency);
+  lfo.start(now);
+
+  // Warm atmospheric D-minor chord (D2, A2, D3, F3)
+  const freqs = [73.42, 110.0, 146.83, 174.61];
+  const oscs = freqs.map((hz, i) => {
+    const osc = audioCtx.createOscillator();
+    osc.type = i % 2 === 0 ? 'triangle' : 'sine';
+    osc.frequency.setValueAtTime(hz, now);
+    osc.detune.setValueAtTime((i - 1.5) * 4, now);
+    osc.connect(filter);
+    osc.start(now);
+    return osc;
+  });
+
+  filter.connect(padGain);
+  padGain.connect(analyser);
+  ambientNodes = { oscs, lfo, lfoGain, filter, padGain };
+}
+
+function exitAmbientFallback() {
+  ambientFallbackActive = false;
+  ambientPlaying = false;
+  stopAmbientPad();
+}
+
+function enterAmbientFallback(trackConfig = currentTrackConfig, startAt = 0, autoPlay = true) {
+  setupAudioGraph();
+  if (audioCtx && audioCtx.state === 'suspended') {
+    audioCtx.resume().catch(() => {});
+  }
+  const dur = resolveTrackDuration(trackConfig);
+  ambientFallbackActive = true;
+  ambientDuration = dur;
+  ambientElapsed = Math.max(0, Math.min(dur, Number(startAt) || 0));
+  ambientAnchorMs = performance.now();
+  ambientPlaying = Boolean(autoPlay);
+
+  if (audioEl && !audioEl.paused) {
+    try { audioEl.pause(); } catch {}
+  }
+
+  if (ambientPlaying) {
+    startAmbientPad();
+    updatePlayPauseIcons(true);
+    syncMediaPlaybackState('playing');
+  } else {
+    stopAmbientPad();
+    updatePlayPauseIcons(false);
+    syncMediaPlaybackState('paused');
+  }
+
+  const trackId = trackConfig?.id || 'default';
+  if (ambientFallbackNotifiedForTrack !== trackId) {
+    ambientFallbackNotifiedForTrack = trackId;
+    if (typeof onAudioFallbackHandler === 'function') {
+      onAudioFallbackHandler(trackConfig);
+    }
+  }
+}
+
+function isMediaMissingError(err) {
+  if (!err) return false;
+  const name = String(err.name || '');
+  if (name === 'NotSupportedError') return true;
+  if (audioEl?.error && (audioEl.error.code === 2 || audioEl.error.code === 3 || audioEl.error.code === 4)) {
+    return true;
+  }
+  return false;
+}
 
 // Midnight Sleep Timer State
 let sleepMode = 'off'; // 'off' | '15m' | '30m' | 'end'
@@ -258,8 +397,14 @@ function setupAudioGraph() {
       }
     });
 
-    audioEl.addEventListener('error', (err) => {
-      console.warn('Audio playback error:', err);
+    audioEl.addEventListener('error', () => {
+      if (!audioEl?.src || audioEl.src.startsWith('blob:')) return;
+      if (audioEl.error && (audioEl.error.code === 2 || audioEl.error.code === 4)) {
+        if (ambientFallbackActive) return;
+        if (!audioEl.paused || lastAutoPlayRequested) {
+          enterAmbientFallback(currentTrackConfig, audioEl.currentTime || 0, lastAutoPlayRequested);
+        }
+      }
     });
   }
 
@@ -327,8 +472,32 @@ export function getHrtfPannerState() {
  * @returns {{ currentTime: number, duration: number, progress: number }}
  */
 export function getAudioTime() {
+  if (ambientFallbackActive) {
+    const dur = Math.max(10, ambientDuration || 240);
+    let t = ambientElapsed;
+    if (ambientPlaying) {
+      const nowMs = performance.now();
+      t = ambientElapsed + (nowMs - ambientAnchorMs) * 0.001 * playbackSpeed;
+      if (t >= dur) {
+        ambientElapsed = dur;
+        ambientPlaying = false;
+        stopAmbientPad();
+        updatePlayPauseIcons(false);
+        syncMediaPlaybackState('paused');
+        if (sleepMode === 'end') {
+          clearSleepTimerInternal(true);
+        } else if (typeof onTrackEndedHandler === 'function') {
+          onTrackEndedHandler();
+        }
+        t = dur;
+      }
+    }
+    const clamped = Math.min(dur, Math.max(0, t));
+    return { currentTime: clamped, duration: dur, progress: Math.min(1, Math.max(0, clamped / dur)) };
+  }
+
   if (!audioEl) {
-    return { currentTime: 0, duration: 240, progress: 0 };
+    return { currentTime: 0, duration: resolveTrackDuration(currentTrackConfig), progress: 0 };
   }
 
   const duration =
@@ -370,6 +539,12 @@ export function getAudioTime() {
  */
 export function seekAudio(timeInSeconds) {
   resetCrossfadeFilter(0.15);
+  if (ambientFallbackActive) {
+    const dur = Math.max(10, ambientDuration || 240);
+    ambientElapsed = Math.max(0, Math.min(dur, Number(timeInSeconds) || 0));
+    ambientAnchorMs = performance.now();
+    return;
+  }
   const dur = audioEl && audioEl.duration && !Number.isNaN(audioEl.duration) ? audioEl.duration : 240;
   const target = Math.max(0, Math.min(dur, timeInSeconds));
   if (audioEl) audioEl.currentTime = target;
@@ -473,9 +648,12 @@ export function getVolume() {
  * @param {File|null} [customFile=null]
  * @param {number} [initialTime=0]
  */
-export async function switchTrack(trackConfig, customFile = null, initialTime = 0) {
+export async function switchTrack(trackConfig, customFile = null, initialTime = 0, autoPlay = true) {
   setupAudioGraph();
+  exitAmbientFallback();
+  ambientFallbackNotifiedForTrack = '';
   currentTrackConfig = trackConfig;
+  lastAutoPlayRequested = Boolean(autoPlay);
   resetFilterSweep();
   const myToken = ++switchToken;
   updateMediaSessionMetadata(trackConfig);
@@ -562,13 +740,22 @@ export async function switchTrack(trackConfig, customFile = null, initialTime = 
 
   resetCrossfadeFilter(0.25);
 
+  if (!autoPlay) {
+    updatePlayPauseIcons(false);
+    return;
+  }
+
   try {
     if (audioEl) {
       const playPromise = audioEl.play();
       if (playPromise !== undefined) {
         await playPromise.catch((err) => {
           if (crossfadeGain && audioCtx) crossfadeGain.gain.setValueAtTime(1.0, audioCtx.currentTime);
-          console.warn('Playback play request deferred (awaiting user gesture):', err);
+          if (myToken === switchToken && isMediaMissingError(err)) {
+            enterAmbientFallback(trackConfig, seekStart, true);
+          } else {
+            console.warn('Playback play request deferred (awaiting user gesture):', err);
+          }
         });
       }
     }
@@ -577,7 +764,11 @@ export async function switchTrack(trackConfig, customFile = null, initialTime = 
     }
   } catch (err) {
     if (crossfadeGain && audioCtx) crossfadeGain.gain.setValueAtTime(1.0, audioCtx.currentTime);
-    console.warn('Playback play request deferred (awaiting user gesture):', err);
+    if (myToken === switchToken && isMediaMissingError(err)) {
+      enterAmbientFallback(trackConfig, seekStart, true);
+    } else {
+      console.warn('Playback play request deferred (awaiting user gesture):', err);
+    }
   }
 }
 
@@ -586,6 +777,23 @@ export async function togglePlayPause() {
   if (!audioCtx) setupAudioGraph();
   if (audioCtx.state === 'suspended') await audioCtx.resume();
   if (!audioEl) return;
+
+  if (ambientFallbackActive) {
+    if (ambientPlaying) {
+      ambientElapsed = getAudioTime().currentTime;
+      ambientPlaying = false;
+      stopAmbientPad();
+      updatePlayPauseIcons(false);
+      syncMediaPlaybackState('paused');
+    } else {
+      ambientAnchorMs = performance.now();
+      ambientPlaying = true;
+      startAmbientPad();
+      updatePlayPauseIcons(true);
+      syncMediaPlaybackState('playing');
+    }
+    return;
+  }
 
   if (audioEl.paused) {
     resetCrossfadeFilter(0.2);
@@ -598,7 +806,11 @@ export async function togglePlayPause() {
         bgVideoEl.play().catch(() => {});
       }
     } catch (err) {
-      console.error('Playback failed:', err);
+      if (isMediaMissingError(err) || audioEl.networkState === 3) {
+        enterAmbientFallback(currentTrackConfig, audioEl.currentTime || 0, true);
+      } else {
+        console.warn('Playback failed:', err);
+      }
     }
   } else {
     audioEl.pause();
@@ -621,10 +833,17 @@ function updatePlayPauseIcons(playing) {
     iconPlay.style.display = playing ? 'none' : 'block';
     iconPause.style.display = playing ? 'block' : 'none';
   }
+  const homeIconPlay = document.getElementById('homeIconPlay');
+  const homeIconPause = document.getElementById('homeIconPause');
+  if (homeIconPlay && homeIconPause) {
+    homeIconPlay.style.display = playing ? 'none' : 'block';
+    homeIconPause.style.display = playing ? 'block' : 'none';
+  }
 }
 
 /** @returns {boolean} */
 export function isAudioPlaying() {
+  if (ambientFallbackActive) return ambientPlaying;
   return Boolean(audioEl && !audioEl.paused);
 }
 

@@ -2,108 +2,45 @@
 
 # Stages of Denial (Penyangkalan)
 
-**Pengalaman scrollytelling audiovisual yang nyaman di mata, berjalan mulus di 60-144 FPS dengan Web Audio API, panggung visual Canvas 2D adaptif, dan karaoke kinetik berpresisi 50ms.**
+Pemutar musik web dengan beranda bergaya Spotify / YouTube Music dan mode panggung sinema 60 FPS berbasis Web Audio API, Canvas 2D, dan lirik karaoke presisi 50ms.
 
 [![Vite](https://img.shields.io/badge/Vite-5.x-646CFF?style=flat-square&logo=vite&logoColor=white)](https://vitejs.dev/)
-[![Web Audio API](https://img.shields.io/badge/Web_Audio-DSP_Engine-D65A70?style=flat-square)](#struktur-direktori)
-[![Canvas 2D](https://img.shields.io/badge/Canvas_2D-18_Modular_Scenes-68B2D6?style=flat-square)](#2-18-pilihan-panggung-visual-2d-modular)
+[![Web Audio API](https://img.shields.io/badge/Web_Audio-DSP_Engine-D65A70?style=flat-square)](#struktur-proyek)
+[![Canvas 2D](https://img.shields.io/badge/Canvas_2D-18_Modular_Scenes-68B2D6?style=flat-square)](#panggung-visual-2d-modular)
 [![License: MIT](https://img.shields.io/badge/License-MIT-A7A29C?style=flat-square)](LICENSE)
 
 </div>
 
 ---
 
-## 📸 Preview Efek Visual
+## Preview Tampilan
 
-### 1. Default Clean Stage: Editorial Silk
-> *Tampilan awal default yang bersih, tenang, dan elegan. Menggabungkan 3 lapis Fluid Silk Aurora, cincin orbital tipis di horizon tengah, dan partikel stardust lembut tanpa efek silau.*
+### 1. Beranda Koleksi (Gaya Spotify / YouTube Music)
+Tampilan awal saat aplikasi dibuka. Ada sidebar navigasi dan filter cepat (suasana & genre), banner panduan untuk pengguna baru, rak Pilihan Cepat, rak album berdasarkan suasana, serta pemutar bawah 84px yang tetap aktif saat berpindah halaman.
+
+![Beranda Spotify YTM](docs/screenshots/01-home-spotify-ytm.png)
+
+### 2. Panggung Sinema Default: Editorial Silk
+Begitu lagu diklik dari Beranda, tampilan masuk ke mode panggung penuh dengan pita sutra aurora lembut, cincin orbital tipis, dan karaoke kata per kata. Tombol **← Beranda** di kiri atas mengembalikan Anda ke daftar lagu tanpa memutus audio.
+
 ![Default Editorial Silk](docs/screenshots/01-default-editorial-silk.png)
 
-<br/>
+### 3. Variasi Panggung 2D & Studio HUD
+Tersedia 18 pilihan panggung visual 2D yang bisa diganti kapan saja lewat tab **Visual 2D** di Studio HUD atau tombol acak panggung.
 
-### 2. Babak III Climax: Ember Storm
-> *Pusaran bara api vertikal, partikel abu beterbangan, dan pendar shockwave saat dinamika lagu mencapai puncaknya.*
-![Scene Ember Storm](docs/screenshots/02-scene-ember-storm.png)
+| Ember Storm (Babak Klimaks) | Celestial Drift (Rasi Bintang) |
+| :---: | :---: |
+| ![Scene Ember Storm](docs/screenshots/02-scene-ember-storm.png) | ![Scene Celestial Drift](docs/screenshots/03-scene-celestial-drift.png) |
 
-<br/>
-
-### 3. Indie Pop & Dreamy: Celestial Drift
-> *Jaringan rasi bintang dinamis dengan garis penghubung antar partikel dan debu kosmik yang melayang tenang di langit malam.*
-![Scene Celestial Drift](docs/screenshots/03-scene-celestial-drift.png)
-
-<br/>
-
-### 4. Synth-Pop & Retro Outrun: Cyber Grid
-> *Lantai perspektif 2D retro dengan matahari neon bersegmen yang berdenyut mengikuti ketukan bass dan tempo lagu.*
-![Scene Cyber Grid](docs/screenshots/04-scene-cyber-grid.png)
-
-<br/>
-
-### 5. Tabbed Studio HUD: 18 Pilihan Visual
-> *Panel Studio modern 3 tab (Audio & Sync, Visual 2D, Ekspor & Lirik) dengan isolasi scroll mandiri dan tombol acak panggung.*
-![Studio HUD Visuals](docs/screenshots/05-studio-hud-visuals.png)
+| Cyber Grid (Outrun Retro) | Studio HUD (3 Tab & 18 Visual) |
+| :---: | :---: |
+| ![Scene Cyber Grid](docs/screenshots/04-scene-cyber-grid.png) | ![Studio HUD Visuals](docs/screenshots/05-studio-hud-visuals.png) |
 
 ---
 
-## Tentang Proyek Ini
+## Cara Menjalankan di Lokal
 
-Stages of Denial menggabungkan pemutaran musik, analisis frekuensi audio real-time, dan alur scrollytelling 4 babak (Verse, Rising, Climax, Outro) dalam tampilan bioskop gelap yang ramah di mata (`#0B0C10` / `#F2EFE9`).
-
-Proyek ini siap pakai langsung setelah di-clone (Zero-Media Fallback). Jika file `.mp3` dan `.mp4` lokal tidak ada di repositori, aplikasi otomatis menyalakan synthesizer ambient bawaan dan visual Canvas 2D tanpa error. Anda juga bisa langsung memutar file MP3 dan LRC milik sendiri cukup dengan drag and drop ke browser.
-
----
-
-## Fitur Utama
-
-### 1. Panggung Default Bersih & Nyaman di Mata (Editorial Silk)
-- Menjadi tampilan default saat web pertama kali dibuka: pita Fluid Silk Aurora mengalir tenang, cincin orbital tipis di tengah, stardust lembut, dan berkas cahaya halus (`opacity <= 0.08`).
-- Dilengkapi tombol toggle kenyamanan membaca: `✨ Efek Reaktif Ekstra: OFF/ON` di Tab Visual untuk mematikan pendar kilat keras agar teks lirik tetap terbaca jelas.
-
-### 2. 18 Pilihan Panggung Visual 2D Modular
-Semua efek visual dibagi per modul di folder `src/visuals/scenes/`, tetap ringan di memori dan berjalan mulus di 60-144 FPS:
-
-| Panggung Visual | Ikon | Karakter Visual & Suasana Lagu |
-|:---|:---:|:---|
-| **Editorial Silk** | 🌌 | *(Default)* 3 lapis pita sutra aurora lembut dan pilar cahaya tenang |
-| **Kinetic Prism** | ⚡ | Garis kecepatan laser diagonal dan denyut ritmis |
-| **Rain Mist** | 🌧️ | Hujan miring 2 lapisan kedalaman, kabut senja, dan riak air |
-| **Ember Storm** | 🔥 | Pusaran bara api naik, kilat petir, dan shockwave klimaks |
-| **Celestial Drift** | ✨ | Jaringan rasi bintang, garis relasi partikel, dan stardust |
-| **Analog Wave** | 📻 | Gelombang osiloskop dual-beam fosfor dan nuansa film analog |
-| **Sakura Petals** | 🌸 | Guguran kelopak sakura melayang dengan ayunan sinus |
-| **Aurora Curtain** | 🌠 | Tirai aurora kutub vertikal yang bergelombang di langit malam |
-| **Monolith Bars** | 🏛️ | Pilar cahaya arsitektural yang naik turun mengikuti frekuensi |
-| **Liquid Horizon** | 🌊 | Ombak lautan berlapis di horizon dengan pantulan rembulan |
-| **Cyber Grid** | 🌆 | Kisi lantai perspektif neon outrun dan matahari bersegmen |
-| **Firefly Meadow** | 🌿 | Kunang-kunang bercahaya yang melayang di atas kabut rumput |
-| **Vinyl Turntable** | 💿 | Piringan hitam berputar dengan alur refleksi cahaya |
-| **Eclipse Corona** | 🌑 | Cakram gerhana bulan dengan pendar lidah api matahari |
-| **Snowfall Quiet** | ❄️ | Butiran salju halus berlapis kedalaman ditiup angin tenang |
-| **Prism Kaleidoscope** | 💎 | Pola simetri kristal 6 arah berdenyut mengikuti ketukan ritmis |
-| **Radar Sonar** | 📡 | Pancaran sonar melingkar dan garis sapuan radar 360 derajat |
-| **Golden Dust Rays** | ☀️ | Berkas cahaya matahari diagonal dan partikel debu emas |
-
-### 3. Studio HUD 3 Tab & Isolasi Scroll Penuh
-- **Navigasi 3 Tab:** `🎛️ Audio & Sync`, `🎨 Visual 2D`, dan `📤 Ekspor & Lirik`. Pilihan tab tersimpan otomatis di `localStorage`.
-- **Isolasi Scroll:** Saat menggulir mouse wheel di atas panel Studio, drawer lirik, atau modal, halaman utama di belakang tidak ikut bergeser dan countdown auto-scroll tidak terganggu.
-- **Tombol 🎲 Acak Panggung:** Menemukan variasi visual baru secara instan dalam satu klik.
-
-### 4. Tap-to-Sync Studio di Browser
-- Tempel teks lirik biasa, putar lagu, lalu tekan tombol `Space` tepat saat vokal masuk.
-- Menyediakan tombol undo, pengatur delay langsung (`±0.05s`), serta ekspor file `.lrc` dan format `.json` karaoke 50 milidetik.
-
-### 5. Efek Akustik Ruang DSP (5 Mode)
-- Pilihan ruang audio Web Audio API: Auto-Adaptif, Studio Master, Midnight Lo-Fi, 8D Spatial, Cathedral Hall (reverb konvolusi stereo 2.4s), dan Warm Vinyl (efek piringan hitam hangat).
-
-### 6. Subtitle Dwibahasa & Filter Genre
-- Tampilan karaoke kata per kata dengan opsi terjemahan dwibahasa (Indonesia / Inggris).
-- Menu pilihan genre bernuansa bioskop gelap lengkap dengan ikon dan jumlah lagu.
-
----
-
-## Cara Menjalankan Proyek
-
-**Kebutuhan:** Node.js versi 20+ dan npm.
+Kebutuhan dasar: Node.js 20+ dan npm. Untuk fitur unduh audio otomatis dan impor playlist YouTube Music, pasang juga `yt-dlp` dan `ffmpeg` di PATH sistem Anda.
 
 ```bash
 # 1. Clone repositori
@@ -113,57 +50,88 @@ cd Stages-of-Denial
 # 2. Pasang dependensi
 npm install
 
-# 3. Jalankan server lokal
+# 3. (Opsional) Unduh audio MP3 untuk 14 lagu kurasi utama
+npm run setup:media
+
+# 4. Jalankan server pengembangan
 npm run dev
 ```
 
-Buka browser di `http://localhost:5173`. Perintah lain yang tersedia:
+Buka `http://localhost:5173` di browser.
 
-```bash
-npm run build     # Buat file produksi ke folder dist/
-npm run preview   # Coba jalankan hasil build secara lokal
-```
+> **Catatan soal file MP3:** Repositori Git ini sengaja tidak menyimpan file `.mp3` atau `.mp4` karena ukuran dan hak cipta. Jika Anda membuka demo GitHub Pages atau belum menjalankan `npm run setup:media`, aplikasi tetap berjalan dengan *Ambient Preview* dan menampilkan tombol **Pilih MP3** agar Anda bisa memutar file MP3 langsung dari perangkat sendiri.
 
 ---
 
-## Memutar Lagu & Lirik Sendiri
+## Impor Playlist YouTube Music & Lagu Lokal
 
-1. **Drag and Drop Langsung (Paling Praktis)**
-   - Tarik file `.mp3` (atau pasangan `.mp3` + `.lrc`) dari komputer Anda dan lepas langsung ke jendela browser untuk memutarnya.
-2. **Menu Jukebox**
-   - Tekan tombol `L` di keyboard untuk membuka koleksi lagu atau klik tombol **Unggah MP3**.
-3. **Penyimpanan Manual**
-   - Taruh file audio di `public/assets/audio/<track-id>.mp3` dan video loop di `public/assets/video/<track-id>.mp4`. Jika file tidak ada, suara ambient sintetis otomatis aktif tanpa error.
+Anda punya 3 cara untuk mengisi dan memutar musik:
+
+1. **Lengkapi 14 Lagu Kurasi Sekali Klik / Perintah**
+   Jalankan `npm run setup:media` di terminal, atau klik tombol **Lengkapi Audio 14 Lagu Kurasi** di banner atas Beranda saat `npm run dev` berjalan.
+2. **Impor Playlist YouTube / YouTube Music**
+   Klik **Impor Playlist YTM** di sidebar, tempel tautan playlist publik (`https://music.youtube.com/playlist?list=...`), centang lagu yang diinginkan, lalu klik unduh. Audio MP3, sampul, dan lirik sinkron dari LRCLIB akan dipasang otomatis dan langsung bisa diputar tanpa reload halaman.
+3. **Unggah atau Drag & Drop MP3 / LRC**
+   Tarik file `.mp3` (atau pasangan `.mp3` + `.lrc`) langsung ke jendela browser. Berfungsi di lokal maupun di GitHub Pages statis tanpa perlu backend.
 
 ---
 
-## Struktur Direktori
+## Fitur Utama
+
+- **Dual Mode (Beranda & Panggung Sinema):** Jelajahi koleksi lewat sidebar, pencarian, filter mood, dan rak album, lalu masuk ke panggung layar penuh kapan saja lewat tombol `Panggung Sinema` atau tombol `H`.
+- **Audio Engine Web Audio API:** 5 mode DSP ruang akustik (Auto-Adaptif, Studio Master, Midnight Lo-Fi, 8D Spatial HRTF, Cathedral Hall 2.4s, Warm Vinyl), kontrol kecepatan 0.85x sampai 1.15x, A-B Loop, dan Sleep Timer.
+- **Karaoke 50ms & Tap-to-Sync Studio:** Lirik kata per kata dengan terjemahan opsional, penggeser offset langsung (`±0.05s`), pencarian lirik LRCLIB, dan editor Tap-to-Sync di browser untuk membuat file `.lrc` / `.json`.
+- **Live Disk Streaming:** Saat berjalan di `npm run dev`, server lokal melayani file media baru langsung dari disk dengan dukungan HTTP Range (206) untuk seeking instan.
+- **Ekspor Quote Card PNG:** Simpan atau salin kutipan lirik yang sedang aktif ke format 9:16 (Story) atau 1:1 (Feed).
+
+---
+
+## Panggung Visual 2D Modular
+
+Seluruh visual dipisah per modul di `src/visuals/scenes/` agar ringan dan mudah dirawat:
+
+| Panggung | Karakter | Panggung | Karakter |
+| :--- | :--- | :--- | :--- |
+| **Editorial Silk** | *(Default)* Pita sutra aurora lembut & cincin orbital | **Liquid Horizon** | Ombak horizon dengan pantulan cahaya |
+| **Kinetic Prism** | Garis kecepatan diagonal & denyut ritmis | **Cyber Grid** | Lantai perspektif neon & matahari retro |
+| **Rain Mist** | Hujan miring berlapis & kabut malam | **Firefly Meadow** | Kunang-kunang di atas kabut tenang |
+| **Ember Storm** | Bara api naik & shockwave klimaks | **Vinyl Turntable** | Piringan hitam berputar & kilau refleksi |
+| **Celestial Drift** | Jaringan rasi bintang & debu kosmik | **Eclipse Corona** | Cakram gerhana & korona matahari |
+| **Analog Wave** | Osiloskop dual-beam bergaya film | **Snowfall Quiet** | Butiran salju halus berlapis kedalaman |
+| **Sakura Petals** | Guguran kelopak melayang lembut | **Kaleidoscope** | Simetri kristal 6 arah mengikuti beat |
+| **Aurora Curtain** | Tirai aurora vertikal di langit malam | **Radar Sonar** | Lingkaran sonar & sapuan radar 360° |
+| **Monolith Bars** | Pilar cahaya arsitektural per frekuensi | **Golden Rays** | Berkas cahaya diagonal & debu emas |
+
+---
+
+## Struktur Proyek
 
 ```text
 ├── config/
-│   ├── tracks.json               # Daftar 14 lagu kurasi utama dan tema visual
-│   ├── timeline.json             # Struktur narasi 4 babak
-│   └── playlist_catalog.json     # Metadata katalog playlist
+│   ├── tracks.json                # 14 lagu kurasi utama & konfigurasi tema
+│   ├── timeline.json              # Struktur 4 babak scrollytelling
+│   └── playlist_catalog.json      # Katalog playlist bawaan
 ├── css/
-│   └── style.css                 # Desain antarmuka bioskop dan tata letak responsif
-├── docs/
-│   └── screenshots/              # Gambar dokumentasi efek visual
+│   └── style.css                  # Gaya Beranda, Panggung Sinema, dan responsif
+├── docs/screenshots/              # Tangkapan layar dokumentasi
 ├── public/assets/
-│   ├── audio/                    # Tempat file .mp3 lokal (opsional, gitignored)
-│   ├── covers/                   # Gambar cover 14 lagu kurasi
-│   ├── lyrics/                   # File lirik karaoke presisi 50ms (.json)
-│   └── video/                    # Video loop latar belakang (gitignored)
+│   ├── audio/                     # File .mp3 lokal (diabaikan oleh Git)
+│   ├── covers/                    # Gambar sampul 14 lagu kurasi
+│   ├── lyrics/                    # Lirik karaoke tersinkron 50ms (.json)
+│   └── video/                     # Video latar lokal opsional (diabaikan Git)
+├── scripts/
+│   ├── import_ytm_playlist.cjs    # Importer playlist YTM & setup audio kurasi
+│   └── calibrate_karaoke_words.cjs # Kalibrasi timing kata 50ms
 ├── src/
-│   ├── audio/                    # Pengolah DSP Web Audio, clock, dan synth ambient
-│   ├── lyrics/                   # Mesin karaoke kinetik dan Tap-to-Sync Studio
-│   ├── scroll/                   # Pengatur scroll 4 babak dan isolasi popover
-│   ├── ui/                       # Modal Jukebox, filter genre, dan Studio HUD 3 tab
-│   ├── visuals/scenes/           # 18 modul panggung visual 2D
-│   ├── visuals/canvasVisualizer.js # Kanvas visual 2D utama dan efek film grain
-│   └── main.js                   # Inisialisasi aplikasi dan pengatur state utama
+│   ├── audio/                     # Web Audio DSP, clock presisi, fallback ambient
+│   ├── lyrics/                    # Mesin karaoke, pencari LRCLIB, Tap-to-Sync
+│   ├── scroll/                    # Lenis scrollytelling 4 babak & isolasi scroll
+│   ├── ui/                        # homeView.js, studioHud.js, jukeboxModal.js
+│   ├── visuals/                   # Canvas 2D utama, quoteCard, & 18 modul scenes/
+│   └── main.js                    # Entry point & orkestrasi state
 ├── index.html
 ├── package.json
-└── vite.config.js
+└── vite.config.js                 # Dev API importer, setup media & HTTP 206 stream
 ```
 
 ---
@@ -171,21 +139,22 @@ npm run preview   # Coba jalankan hasil build secara lokal
 ## Pintasan Keyboard
 
 | Tombol | Fungsi |
-|:---|:---|
-| `Space` | Putar / Jeda Audio |
+| :--- | :--- |
+| `H` | Beralih antara Beranda dan Panggung Sinema |
+| `Space` | Putar / Jeda audio |
 | `←` / `→` | Mundur / Maju 5 detik |
-| `↑` / `↓` | Volume Master ±10% |
-| `M` | Matikan / Nyalakan Suara (Mute) |
-| `L` | Buka / Tutup Jukebox |
-| `T` | Buka / Tutup Drawer Lirik & Live Sync |
-| `D` | Buka / Tutup Panel Studio HUD |
-| `[` / `]` / `\` | Set Titik A / Set Titik B / Hapus A-B Loop |
-| `Q` | Ekspor Gambar Kartu Kutipan Lirik PNG (1080x1920) |
-| `F` | Layar Penuh (Fullscreen) |
-| `Esc` | Tutup modal atau drawer yang sedang aktif |
+| `↑` / `↓` | Volume ±10% |
+| `M` | Mute / Unmute |
+| `L` | Buka / Tutup pengelola koleksi (Jukebox) |
+| `T` | Buka / Tutup panel lirik lengkap |
+| `D` | Buka / Tutup panel Studio HUD |
+| `[` / `]` / `\` | Set Titik A / Titik B / Hapus A-B Loop |
+| `Q` | Unduh Quote Card PNG |
+| `F` | Mode Layar Penuh (Fullscreen) |
+| `Esc` | Tutup modal atau drawer yang sedang terbuka |
 
 ---
 
 ## Lisensi
 
-Proyek ini dirilis di bawah [Lisensi MIT](LICENSE).
+Dirilis di bawah [Lisensi MIT](LICENSE).

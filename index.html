@@ -16,7 +16,199 @@
   
   <link rel="stylesheet" href="/css/style.css">
 </head>
-<body>
+<body class="view-home">
+
+  <!-- Back to Home Button (Visible in Cinema Stage mode) -->
+  <button type="button" id="btnBackToHome" class="btn-back-to-home" aria-label="Kembali ke Beranda Koleksi (Shortcut H)" title="Kembali ke Beranda (H)">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+    <span>Beranda</span>
+  </button>
+
+  <!-- Hybrid Spotify / YouTube Music Home View (Default Startup View) -->
+  <div id="homeShell" class="home-shell" data-lenis-prevent aria-label="Beranda Koleksi Musik">
+    <div id="homeSidebarBackdrop" class="home-sidebar-backdrop" hidden></div>
+
+    <div class="home-workspace">
+      <!-- Left Navigation & Quick Filter Sidebar (240px) -->
+      <aside id="homeSidebar" class="home-sidebar" data-lenis-prevent aria-label="Navigasi dan Filter Cepat">
+        <div class="home-brand">
+          <span class="home-brand-mark" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="7,4 20,12 7,20"/></svg>
+          </span>
+          <div class="home-brand-copy">
+            <span class="home-brand-name">Stages of Denial</span>
+            <span class="home-brand-sub">Audiovisual Player</span>
+          </div>
+          <button type="button" id="btnHomeSidebarClose" class="home-sidebar-close" aria-label="Tutup navigasi">✕</button>
+        </div>
+
+        <nav class="home-nav" aria-label="Menu Utama">
+          <button type="button" id="navHome" class="home-nav-item active" aria-current="page">
+            <span class="home-nav-ico" aria-hidden="true">🏠</span>
+            <span>Beranda</span>
+          </button>
+          <button type="button" id="navStage" class="home-nav-item">
+            <span class="home-nav-ico" aria-hidden="true">🎬</span>
+            <span>Panggung Sinema</span>
+          </button>
+          <button type="button" id="navTapSync" class="home-nav-item">
+            <span class="home-nav-ico" aria-hidden="true">✨</span>
+            <span>Tap-to-Sync Studio</span>
+          </button>
+          <label for="audioFileInput" id="navUploadMp3" class="home-nav-item" role="button" tabindex="0">
+            <span class="home-nav-ico" aria-hidden="true">📤</span>
+            <span>Unggah MP3</span>
+          </label>
+          <button type="button" id="navImportYtm" class="home-nav-item">
+            <span class="home-nav-ico" aria-hidden="true">📥</span>
+            <span>Impor Playlist YTM</span>
+          </button>
+        </nav>
+
+        <div class="home-sidebar-divider" aria-hidden="true"></div>
+
+        <div class="home-sidebar-section">
+          <div class="home-sidebar-label">Suasana (Mood)</div>
+          <div class="home-mood-pills" id="homeSidebarMoods" role="group" aria-label="Filter suasana lagu">
+            <button type="button" class="home-mood-pill active" data-home-mood="all" aria-pressed="true">Semua</button>
+            <button type="button" class="home-mood-pill" data-home-mood="calm" aria-pressed="false">Tenang</button>
+            <button type="button" class="home-mood-pill" data-home-mood="groovy" aria-pressed="false">Upbeat</button>
+            <button type="button" class="home-mood-pill" data-home-mood="intense" aria-pressed="false">Klimaks</button>
+          </div>
+        </div>
+
+        <div class="home-sidebar-section home-sidebar-genres-wrap">
+          <div class="home-sidebar-label">Filter Genre</div>
+          <div class="home-genre-list" id="homeSidebarGenres" role="list" aria-label="Daftar genre musik"></div>
+        </div>
+      </aside>
+
+      <!-- Scrollable Main Discovery Feed -->
+      <section id="homeMain" class="home-main" data-lenis-prevent aria-label="Daftar Lagu dan Kurasi">
+        <header class="home-topbar">
+          <button type="button" id="btnHomeSidebarToggle" class="home-icon-btn home-mobile-menu-btn" aria-label="Buka menu navigasi">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div class="home-search-wrap">
+            <svg class="home-search-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="homeSearchInput" class="home-search-input" placeholder="Cari judul lagu, artis, atau genre..." aria-label="Cari lagu di Beranda" autocomplete="off">
+          </div>
+          <div class="home-topbar-right">
+            <span id="homeTrackCount" class="home-track-count">14 lagu</span>
+            <button type="button" id="btnHomeOpenLibrary" class="home-subtle-btn" title="Buka pengelola koleksi lengkap (L)">Kelola Koleksi</button>
+          </div>
+        </header>
+
+        <div class="home-feed-inner">
+          <!-- First-Time Onboarding Banner (Auto-visible when local MP3 audio is not yet ready) -->
+          <section id="homeOnboardingBanner" class="home-onboarding" aria-label="Panduan Pengguna Baru" hidden>
+            <div class="home-onboarding-head">
+              <div class="home-onboarding-copy">
+                <h1 class="home-onboarding-title">Siapkan Audio Lokal untuk Pengalaman Penuh</h1>
+                <p id="homeOnboardingDesc" class="home-onboarding-desc">
+                  Audio MP3 tidak disertakan di repositori Git. Unggah file MP3 langsung di browser, impor dari playlist YouTube Music, atau lengkapi 14 lagu kurasi otomatis.
+                </p>
+              </div>
+              <button type="button" id="btnDismissOnboarding" class="home-onboarding-dismiss" aria-label="Sembunyikan banner ini" title="Tutup">✕</button>
+            </div>
+
+            <div class="home-onboarding-actions">
+              <label for="audioFileInput" class="home-cta-primary" role="button" tabindex="0">
+                <span>📤 Unggah / Drag &amp; Drop MP3</span>
+              </label>
+              <button type="button" id="btnOnboardingImportYtm" class="home-cta-secondary">
+                <span>📥 Impor Playlist YTM</span>
+              </button>
+              <button type="button" id="btnSetupCuratedMedia" class="home-cta-secondary">
+                <span>⬇ Lengkapi Audio 14 Lagu Kurasi</span>
+              </button>
+            </div>
+
+            <div id="homeSetupProgressWrap" class="home-setup-progress" hidden>
+              <div class="home-setup-progress-meta">
+                <span id="homeSetupProgressText">Menyiapkan unduhan audio kurasi...</span>
+                <span id="homeSetupProgressPct" class="tabular-nums">0%</span>
+              </div>
+              <div class="home-setup-progress-track">
+                <div id="homeSetupProgressFill" class="home-setup-progress-fill" style="width: 0%"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Quick Picks (Compact 2-3 Column Horizontal Cards) -->
+          <section id="homeQuickPicksSection" class="home-section" aria-labelledby="homeQuickPicksHeading">
+            <div class="home-section-head">
+              <div>
+                <h2 id="homeQuickPicksHeading" class="home-section-title">Pilihan Cepat</h2>
+                <p id="homeQuickPicksSub" class="home-section-sub">Klik lagu mana saja untuk langsung masuk ke Panggung Sinema</p>
+              </div>
+              <button type="button" id="btnHomeResetFilters" class="home-link-btn" hidden>Reset Filter</button>
+            </div>
+            <div id="homeQuickPicksGrid" class="home-quick-grid"></div>
+          </section>
+
+          <!-- Mood Shelves (Horizontal / Responsive Album Cards) -->
+          <div id="homeMoodShelves" class="home-shelves-stack"></div>
+
+          <div id="homeEmptyState" class="home-empty-state" hidden>
+            Tidak ada lagu yang cocok dengan pencarian atau filter saat ini.
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Fixed Spotify-Style Bottom Player Bar (84px) -->
+    <footer id="homeBottomPlayer" class="home-bottom-player" aria-label="Kontrol Pemutar Beranda">
+      <div class="home-player-left">
+        <img id="homePlayerCover" class="home-player-cover" src="/assets/covers/penyangkalan.jpg" alt="" width="52" height="52">
+        <div class="home-player-meta">
+          <div id="homePlayerTitle" class="home-player-title">Penyangkalan</div>
+          <div class="home-player-subrow">
+            <span id="homePlayerArtist" class="home-player-artist">for Revenge</span>
+            <button type="button" id="homePlayerAudioStatus" class="home-player-status-dot" title="Status sumber audio lagu ini" hidden>Synth Preview</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="home-player-center">
+        <div class="home-transport-row">
+          <button type="button" id="homeBtnShuffle" class="home-transport-btn" aria-pressed="false" aria-label="Acak urutan putar" title="Shuffle">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+          </button>
+          <button type="button" id="homeBtnPrev" class="home-transport-btn" aria-label="Lagu sebelumnya" title="Sebelumnya">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+          </button>
+          <button type="button" id="homeBtnPlayPause" class="home-play-circle-btn" aria-label="Putar atau jeda" title="Putar / Jeda (Spasi)">
+            <svg id="homeIconPlay" width="17" height="17" viewBox="0 0 24 24" fill="currentColor" style="margin-left: 2px;"><path d="M8 5v14l11-7z"/></svg>
+            <svg id="homeIconPause" width="17" height="17" viewBox="0 0 24 24" fill="currentColor" style="display: none;"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+          </button>
+          <button type="button" id="homeBtnNext" class="home-transport-btn" aria-label="Lagu berikutnya" title="Berikutnya">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+          </button>
+          <button type="button" id="homeBtnRepeat" class="home-transport-btn" aria-pressed="false" aria-label="Mode ulang lagu" title="Repeat: Off">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+          </button>
+        </div>
+
+        <div class="home-seek-row">
+          <span id="homeTimeCurrent" class="home-time-label tabular-nums">00:00</span>
+          <div id="homeSeekBar" class="home-seek-bar" role="slider" tabindex="0" aria-label="Posisi pemutaran lagu">
+            <div id="homeSeekFill" class="home-seek-fill"></div>
+          </div>
+          <span id="homeTimeDuration" class="home-time-label tabular-nums">04:01</span>
+        </div>
+      </div>
+
+      <div class="home-player-right">
+        <button type="button" id="homeBtnLyrics" class="home-player-chip" title="Buka Panel Lirik (T)">🎤 <span>Lirik</span></button>
+        <button type="button" id="homeBtnStudio" class="home-player-chip" title="Buka Studio Audio & Sync (D)">🎛️ <span>Studio</span></button>
+        <button type="button" id="homeBtnVisual2d" class="home-player-chip" title="Pilih 18 Panggung Visual 2D">🎨 <span>Visual 2D</span></button>
+        <button type="button" id="homeBtnOpenStage" class="home-stage-btn" title="Masuk ke Panggung Sinema Layar Penuh (H)">
+          <span>⛶ Panggung Sinema</span>
+        </button>
+      </div>
+    </footer>
+  </div>
 
   <!-- Cinematic Transition Light Leak Overlay -->
   <div id="cinematicTransition" class="cinematic-transition"></div>
@@ -50,7 +242,7 @@
   <div class="ambient-glow" id="ambientGlow"></div>
 
   <!-- Gateway Jukebox & Track Selector Modal (Choose & Close Library + YTM Playlist Selector) -->
-  <div class="gateway-overlay" id="gatewayOverlay" data-lenis-prevent role="dialog" aria-modal="true" aria-labelledby="gatewayTitle">
+  <div class="gateway-overlay hidden" id="gatewayOverlay" data-lenis-prevent role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="gatewayTitle">
     <div class="gateway-card jukebox-modal">
       <header class="jukebox-sticky-header">
         <div class="jukebox-header-top">

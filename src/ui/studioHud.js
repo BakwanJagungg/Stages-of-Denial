@@ -58,17 +58,40 @@ const audioToast = document.getElementById('audioToast');
 let toastTimeout = null;
 let lastToastMessage = '';
 
-/** Display non-intrusive toast message at bottom center. */
-export function showToast(message, duration = 2800) {
+/** Display non-intrusive toast message at bottom center, optionally with an action button. */
+export function showToast(message, duration = 2800, action = null) {
   if (!audioToast) return;
   let announced = message;
   if (announced === lastToastMessage) announced += '\u00A0';
   lastToastMessage = message;
-  audioToast.textContent = announced;
+
+  audioToast.textContent = '';
+  const textSpan = document.createElement('span');
+  textSpan.className = 'audio-toast-text';
+  textSpan.textContent = announced;
+  audioToast.appendChild(textSpan);
+
+  if (action && typeof action.onClick === 'function' && action.label) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'audio-toast-action';
+    btn.textContent = action.label;
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      audioToast.classList.remove('show', 'has-action');
+      clearTimeout(toastTimeout);
+      action.onClick();
+    });
+    audioToast.appendChild(btn);
+    audioToast.classList.add('has-action');
+  } else {
+    audioToast.classList.remove('has-action');
+  }
+
   audioToast.classList.add('show');
   clearTimeout(toastTimeout);
   toastTimeout = setTimeout(() => {
-    audioToast.classList.remove('show');
+    audioToast.classList.remove('show', 'has-action');
   }, duration);
 }
 
@@ -255,6 +278,8 @@ export function initStudioHud({
   const btnUpNextSkipEl = document.getElementById('btnUpNextSkip');
 
   let isAutoNext = true;
+  let isShuffle = false;
+  let repeatMode = 'off'; // 'off' | 'all' | 'one'
   let upNextTrackIdRef = '';
   let upNextSkipOffset = 0;
   let upNextDismissedForTrackId = '';
@@ -335,6 +360,14 @@ export function initStudioHud({
     if (upNextSkipOffset === 0 && typeof consumeNextQueuedTrack === 'function') {
       nextTrack = consumeNextQueuedTrack();
     }
+    if (!nextTrack && isShuffle) {
+      const queue = typeof getQueueTracks === 'function' ? getQueueTracks() : getTracks();
+      const curId = getActiveTrack()?.id;
+      const pool = queue.filter((t) => t.id !== curId);
+      if (pool.length > 0) {
+        nextTrack = pool[Math.floor(Math.random() * pool.length)];
+      }
+    }
     if (!nextTrack) {
       nextTrack = resolveNextCandidate(upNextSkipOffset).track;
     }
@@ -344,6 +377,20 @@ export function initStudioHud({
       selectTrack(nextTrack);
       showToast(`⏭ Memutar Berikutnya: ${nextTrack.artist} · ${nextTrack.title}`);
     }
+  }
+
+  function toggleShuffle() {
+    isShuffle = !isShuffle;
+    showToast(isShuffle ? '🔀 Shuffle: AKTIF' : '🔀 Shuffle: NONAKTIF');
+    return { shuffle: isShuffle, repeat: repeatMode };
+  }
+
+  function cycleRepeatMode() {
+    const order = ['off', 'all', 'one'];
+    repeatMode = order[(order.indexOf(repeatMode) + 1) % order.length];
+    const labels = { off: 'Repeat: NONAKTIF', all: 'Repeat: SEMUA LAGU', one: 'Repeat: ULANG 1 LAGU' };
+    showToast(`🔁 ${labels[repeatMode]}`);
+    return { shuffle: isShuffle, repeat: repeatMode };
   }
 
   function playPreviousTrack() {
@@ -456,7 +503,12 @@ export function initStudioHud({
   });
 
   setTrackEndedHandler(() => {
-    if (isAutoNext) playNextTrack();
+    if (repeatMode === 'one') {
+      seekPlayback(0);
+      if (!isAudioPlaying()) togglePlayPause();
+      return;
+    }
+    if (isAutoNext || repeatMode === 'all') playNextTrack();
   });
 
   btnAutoNext?.addEventListener('click', () => {
@@ -573,7 +625,13 @@ export function initStudioHud({
 
   document.addEventListener('pointerdown', (e) => {
     if (!studioPopoverEl || studioPopoverEl.hidden) return;
-    if (studioPopoverEl.contains(e.target) || btnStudioPopover?.contains(e.target)) return;
+    if (
+      studioPopoverEl.contains(e.target) ||
+      btnStudioPopover?.contains(e.target) ||
+      e.target?.closest?.('#homeBtnStudio, #homeBtnVisual2d')
+    ) {
+      return;
+    }
     setStudioPopoverOpen(false, true);
   });
 
@@ -973,6 +1031,10 @@ export function initStudioHud({
     exitCinemaMode,
     isCinemaActive: () => isCinemaMode,
     toggleDirectorHud,
+    openStudioTab: (tabKey) => {
+      switchStudioTab(tabKey);
+      setStudioPopoverOpen(true, true);
+    },
     closeStudioPopover: () => setStudioPopoverOpen(false, true),
     isStudioPopoverOpen: () => Boolean(studioPopoverEl && !studioPopoverEl.hidden),
     handleExportQuoteCard,
@@ -980,6 +1042,9 @@ export function initStudioHud({
     refreshGenreOptions,
     playNextTrack,
     playPreviousTrack,
+    toggleShuffle,
+    cycleRepeatMode,
+    getPlaybackModes: () => ({ shuffle: isShuffle, repeat: repeatMode }),
     setAmbientIdleDelayMs: (ms) => {
       ambientIdleDelayMs = Math.max(200, Number(ms) || 25000);
       ambientLastActivityMs = performance.now();
