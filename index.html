@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <title>Penyangkalan · Pengalaman Audiovisual Sinestesia</title>
+  
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="/icon.svg">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#0b0c10">
+  
+  <!-- Google Fonts: Outfit & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="view-home">
+
+  <!-- Back to Home Button (Visible in Cinema Stage mode) -->
+  <button type="button" id="btnBackToHome" class="btn-back-to-home" aria-label="Kembali ke Beranda Koleksi (Shortcut H)" title="Kembali ke Beranda (H)">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+    <span>Beranda</span>
+  </button>
+
+  <!-- Floating Glass Album Card (Cinema Stage Bottom-Left Identity) -->
+  <aside id="stageAlbumCard" class="stage-album-card" aria-label="Lagu yang sedang diputar">
+    <div class="stage-album-cover-wrap">
+      <img id="stageAlbumCover" class="stage-album-cover" src="/icon.svg" alt="" width="56" height="56">
+    </div>
+    <div class="stage-album-info">
+      <div id="stageAlbumAct" class="stage-album-act">BABAK I · VERSE</div>
+      <div id="stageAlbumTitle" class="stage-album-title">Belum ada lagu</div>
+      <div id="stageAlbumArtist" class="stage-album-artist">Unggah MP3 atau folder musik</div>
+    </div>
+  </aside>
+
+  <!-- Hybrid Spotify / YouTube Music Home View (Default Startup View) -->
+  <div id="homeShell" class="home-shell" data-lenis-prevent aria-label="Beranda Koleksi Musik">
+    <div id="homeSidebarBackdrop" class="home-sidebar-backdrop" hidden></div>
+
+    <div class="home-workspace">
+      <!-- Left Navigation & Quick Filter Sidebar (240px) -->
+      <aside id="homeSidebar" class="home-sidebar" data-lenis-prevent aria-label="Navigasi dan Filter Cepat">
+        <div class="home-brand">
+          <span class="home-brand-mark" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="7,4 20,12 7,20"/></svg>
+          </span>
+          <div class="home-brand-copy">
+            <span class="home-brand-name">Stages of Denial</span>
+            <span class="home-brand-sub">Audiovisual Player</span>
+          </div>
+          <button type="button" id="btnHomeSidebarClose" class="home-sidebar-close" aria-label="Tutup navigasi">✕</button>
+        </div>
+
+        <nav class="home-nav" aria-label="Menu Utama">
+          <button type="button" id="navHome" class="home-nav-item active" aria-current="page">
+            <span class="home-nav-ico" aria-hidden="true">
+              <svg class="ui-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>
+            </span>
+            <span>Beranda</span>
+          </button>
+          <button type="button" id="navStage" class="home-nav-item">
+            <span class="home-nav-ico" aria-hidden="true">
+              <svg class="ui-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="7" y1="4" x2="7" y2="20"/><line x1="17" y1="4" x2="17" y2="20"/><line x1="2" y1="9" x2="7" y2="9"/><line x1="2" y1="15" x2="7" y2="15"/><line x1="17" y1="9" x2="22" y2="9"/><line x1="17" y1="15" x2="22" y2="15"/></svg>
+            </span>
+            <span>Panggung Sinema</span>
+          </button>
+          <button type="button" id="navTapSync" class="home-nav-item">
+            <span class="home-nav-ico" aria-hidden="true">
+              <svg class="ui-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M5 19l.8 2.2L8 22l-2.2.8L5 25" transform="translate(0 -3)"/><path d="M19 4v3"/><path d="M17.5 5.5h3"/></svg>
+            </span>
+            <span>Tap-to-Sync Studio</span>
+          </button>
+          <label for="audioFileInput" id="navUploadMp3" class="home-nav-item" role="button" tabindex="0">
+            <span class="home-nav-ico" aria-hidden="true">
+              <svg class="ui-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+            </span>
+            <span>Unggah File MP3</span>
+          </label>
+          <label for="folderUploadInput" id="navUploadFolder" class="home-nav-item" role="button" tabindex="0">
+            <span class="home-nav-ico" aria-hidden="true">
+              <svg class="ui-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg>
+            </span>
+            <span>Unggah Folder Musik</span>
+          </label>
+          <button type="button" id="navImportYtm" class="home-nav-item">
+            <span class="home-nav-ico" aria-hidden="true">
+              <svg class="ui-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11.2 4.7"/><path d="M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07l1.6-1.6"/></svg>
+            </span>
+            <span>Impor Playlist (YTM / Spotify)</span>
+          </button>
+        </nav>
+
+        <div class="home-sidebar-divider" aria-hidden="true"></div>
+
+        <div class="home-sidebar-section">
+          <div class="home-sidebar-label">Suasana (Mood)</div>
+          <div class="home-mood-pills" id="homeSidebarMoods" role="group" aria-label="Filter suasana lagu">
+            <button type="button" class="home-mood-pill active" data-home-mood="all" aria-pressed="true">Semua</button>
+            <button type="button" class="home-mood-pill" data-home-mood="calm" aria-pressed="false">Tenang</button>
+            <button type="button" class="home-mood-pill" data-home-mood="groovy" aria-pressed="false">Upbeat</button>
+            <button type="button" class="home-mood-pill" data-home-mood="intense" aria-pressed="false">Klimaks</button>
+          </div>
+        </div>
+
+        <div class="home-sidebar-section home-sidebar-genres-wrap">
+          <div class="home-sidebar-label">Filter Genre</div>
+          <div class="home-genre-list" id="homeSidebarGenres" role="list" aria-label="Daftar genre musik"></div>
+        </div>
+      </aside>
+
+      <!-- Scrollable Main Discovery Feed -->
+      <section id="homeMain" class="home-main" data-lenis-prevent aria-label="Daftar Lagu dan Kurasi">
+        <header class="home-topbar">
+          <button type="button" id="btnHomeSidebarToggle" class="home-icon-btn home-mobile-menu-btn" aria-label="Buka menu navigasi">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div class="home-search-wrap">
+            <svg class="home-search-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="homeSearchInput" class="home-search-input" placeholder="Cari judul lagu, artis, atau genre..." aria-label="Cari lagu di Beranda" autocomplete="off">
+          </div>
+          <div class="home-topbar-right">
+            <span id="homeTrackCount" class="home-track-count">0 lagu</span>
+            <button type="button" id="btnHomeOpenLibrary" class="home-subtle-btn" title="Buka pengelola koleksi lengkap (L)">Kelola Koleksi</button>
+          </div>
+        </header>
+
+        <div class="home-feed-inner">
+          <!-- First-Time Onboarding Banner (Auto-visible when local MP3 audio is not yet ready) -->
+          <section id="homeOnboardingBanner" class="home-onboarding" aria-label="Panduan Pengguna Baru" hidden>
+            <div class="home-onboarding-head">
+              <div class="home-onboarding-copy">
+                <h1 class="home-onboarding-title">Siapkan Audio Lokal untuk Pengalaman Penuh</h1>
+                <p id="homeOnboardingDesc" class="home-onboarding-desc">
+                  Audio MP3 tidak disertakan di repositori Git. Unggah file MP3 langsung di browser, impor dari playlist YouTube Music, atau lengkapi 14 lagu kurasi otomatis.
+                </p>
+              </div>
+              <button type="button" id="btnDismissOnboarding" class="home-onboarding-dismiss" aria-label="Sembunyikan banner ini" title="Tutup">✕</button>
+            </div>
+
+            <div class="home-onboarding-actions">
+              <label for="audioFileInput" class="home-cta-primary" role="button" tabindex="0">
+                <svg class="ui-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+                <span>Unggah File MP3</span>
+              </label>
+              <label for="folderUploadInput" id="btnUploadFolderBanner" class="home-cta-secondary" role="button" tabindex="0">
+                <svg class="ui-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg>
+                <span>Unggah Folder Musik</span>
+              </label>
+              <button type="button" id="btnOnboardingImportYtm" class="home-cta-secondary">
+                <svg class="ui-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11.2 4.7"/><path d="M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07l1.6-1.6"/></svg>
+                <span>Impor Playlist <span class="home-cta-long">(YTM / Spotify)</span></span>
+              </button>
+              <button type="button" id="btnSetupCuratedMedia" class="home-cta-secondary">
+                <svg class="ui-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span>Lengkapi Audio 14 Lagu Kurasi</span>
+              </button>
+            </div>
+
+            <div id="homeSetupProgressWrap" class="home-setup-progress" hidden>
+              <div class="home-setup-progress-meta">
+                <span id="homeSetupProgressText">Menyiapkan unduhan audio kurasi...</span>
+                <span id="homeSetupProgressPct" class="tabular-nums">0%</span>
+              </div>
+              <div class="home-setup-progress-track">
+                <div id="homeSetupProgressFill" class="home-setup-progress-fill" style="width: 0%"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Quick Picks (Compact 2-3 Column Horizontal Cards) -->
+          <section id="homeQuickPicksSection" class="home-section" aria-labelledby="homeQuickPicksHeading">
+            <div class="home-section-head">
+              <div>
+                <h2 id="homeQuickPicksHeading" class="home-section-title">Pilihan Cepat</h2>
+                <p id="homeQuickPicksSub" class="home-section-sub">Klik lagu mana saja untuk langsung masuk ke Panggung Sinema</p>
+              </div>
+              <button type="button" id="btnHomeResetFilters" class="home-link-btn" hidden>Reset Filter</button>
+            </div>
+            <div id="homeQuickPicksGrid" class="home-quick-grid"></div>
+          </section>
+
+          <!-- Mood Shelves (Horizontal / Responsive Album Cards) -->
+          <div id="homeMoodShelves" class="home-shelves-stack"></div>
+
+          <div id="homeEmptyState" class="home-empty-state" hidden>
+            Tidak ada lagu yang cocok dengan pencarian atau filter saat ini.
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Fixed Spotify-Style Bottom Player Bar (84px) -->
+    <footer id="homeBottomPlayer" class="home-bottom-player" aria-label="Kontrol Pemutar Beranda">
+      <div class="home-player-left">
+        <img id="homePlayerCover" class="home-player-cover" src="/icon.svg" alt="" width="52" height="52">
+        <div class="home-player-meta">
+          <div id="homePlayerTitle" class="home-player-title">Belum ada lagu</div>
+          <div class="home-player-subrow">
+            <span id="homePlayerArtist" class="home-player-artist">Unggah MP3 atau folder musik</span>
+            <button type="button" id="homePlayerAudioStatus" class="home-player-status-dot" title="Status sumber audio lagu ini" hidden>Synth Preview</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="home-player-center">
+        <div class="home-transport-row">
+          <button type="button" id="homeBtnShuffle" class="home-transport-btn" aria-pressed="false" aria-label="Acak urutan putar" title="Shuffle">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+          </button>
+          <button type="button" id="homeBtnPrev" class="home-transport-btn" aria-label="Lagu sebelumnya" title="Sebelumnya">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+          </button>
+          <button type="button" id="homeBtnPlayPause" class="home-play-circle-btn" aria-label="Putar atau jeda" title="Putar / Jeda (Spasi)">
+            <svg id="homeIconPlay" width="17" height="17" viewBox="0 0 24 24" fill="currentColor" style="margin-left: 2px;"><path d="M8 5v14l11-7z"/></svg>
+            <svg id="homeIconPause" width="17" height="17" viewBox="0 0 24 24" fill="currentColor" style="display: none;"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+          </button>
+          <button type="button" id="homeBtnNext" class="home-transport-btn" aria-label="Lagu berikutnya" title="Berikutnya">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+          </button>
+          <button type="button" id="homeBtnRepeat" class="home-transport-btn" aria-pressed="false" aria-label="Mode ulang lagu" title="Repeat: Off">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+          </button>
+        </div>
+
+        <div class="home-seek-row">
+          <span id="homeTimeCurrent" class="home-time-label tabular-nums">00:00</span>
+          <div id="homeSeekBar" class="home-seek-bar" role="slider" tabindex="0" aria-label="Posisi pemutaran lagu">
+            <div id="homeSeekFill" class="home-seek-fill"></div>
+          </div>
+          <span id="homeTimeDuration" class="home-time-label tabular-nums">00:00</span>
+        </div>
+      </div>
+
+      <div class="home-player-right">
+        <button type="button" id="homeBtnLyrics" class="home-player-chip" title="Buka Panel Lirik (T)">
+          <svg class="ui-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+          <span>Lirik</span>
+        </button>
+        <button type="button" id="homeBtnStudio" class="home-player-chip" title="Buka Studio Audio &amp; Sync (D)">
+          <svg class="ui-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="2" y1="14" x2="6" y2="14"/><line x1="10" y1="8" x2="14" y2="8"/><line x1="18" y1="16" x2="22" y2="16"/></svg>
+          <span>Studio</span>
+        </button>
+        <button type="button" id="homeBtnVisual2d" class="home-player-chip" title="Pilih 18 Panggung Visual 2D">
+          <svg class="ui-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+          <span>Visual 2D</span>
+        </button>
+        <button type="button" id="homeBtnOpenStage" class="home-stage-btn" title="Masuk ke Panggung Sinema Layar Penuh (H)">
+          <svg class="ui-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+          <span>Panggung<span class="home-stage-btn-long"> Sinema</span></span>
+        </button>
+      </div>
+    </footer>
+
+    <!-- Compact Mobile Bottom Navigation Bar (< 768px) -->
+    <nav id="homeMobileNav" class="home-mobile-nav" aria-label="Navigasi Cepat Mobile">
+      <button type="button" id="mobNavHome" class="home-mobile-nav-btn active" aria-current="page">
+        <span class="home-mobile-nav-ico" aria-hidden="true">
+          <svg class="ui-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>
+        </span>
+        <span>Beranda</span>
+      </button>
+      <button type="button" id="mobNavStage" class="home-mobile-nav-btn">
+        <span class="home-mobile-nav-ico" aria-hidden="true">
+          <svg class="ui-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="7" y1="4" x2="7" y2="20"/><line x1="17" y1="4" x2="17" y2="20"/><line x1="2" y1="12" x2="22" y2="12"/></svg>
+        </span>
+        <span>Panggung</span>
+      </button>
+      <button type="button" id="mobNavStudio" class="home-mobile-nav-btn">
+        <span class="home-mobile-nav-ico" aria-hidden="true">
+          <svg class="ui-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="2" y1="14" x2="6" y2="14"/><line x1="10" y1="8" x2="14" y2="8"/><line x1="18" y1="16" x2="22" y2="16"/></svg>
+        </span>
+        <span>Studio</span>
+      </button>
+      <label for="audioFileInput" id="mobNavUpload" class="home-mobile-nav-btn" role="button" tabindex="0">
+        <span class="home-mobile-nav-ico" aria-hidden="true">
+          <svg class="ui-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        </span>
+        <span>Unggah</span>
+      </label>
+    </nav>
+  </div>
+
+  <!-- Cinematic Transition Light Leak Overlay -->
+  <div id="cinematicTransition" class="cinematic-transition"></div>
+
+  <!-- Dynamic Cinema Letterbox Bars -->
+  <div id="cinemaLetterboxTop" class="cinema-letterbox letterbox-top" aria-hidden="true"></div>
+  <div id="cinemaLetterboxBottom" class="cinema-letterbox letterbox-bottom" aria-hidden="true"></div>
+
+  <!-- Spatial Kinetic Subtitle Stage (Naked Cinema Text Edit) -->
+  <div id="kineticStage" class="kinetic-stage"></div>
+
+  <!-- Cinematic Video Background -->
+  <div class="bg-video-wrapper" id="bgVideoWrapper">
+    <video id="bgVideo" playsinline muted loop preload="auto"></video>
+    <div class="optical-scrim" id="opticalScrim" aria-hidden="true"></div>
+    <div class="video-vignette"></div>
+  </div>
+
+  <!-- Ambient Mist Overlay -->
+  <div class="cinematic-bg" id="cinematicBg">
+    <div class="mist-overlay" id="mistOverlay"></div>
+  </div>
+
+  <!-- AudioMotion Real-Time Spectrum Analyzer Container -->
+  <div id="audiomotion-container" class="audiomotion-container"></div>
+
+  <!-- Ambient Blurred Cover Art Backdrop (Cinema Stage) -->
+  <div id="stageCoverBackdrop" class="stage-cover-backdrop" aria-hidden="true">
+    <img id="stageCoverBackdropImg" src="/icon.svg" alt="">
+  </div>
+
+  <!-- Background Canvas Visualizer (Fluid Curves, Particles & Shockwaves) -->
+  <canvas id="visualizer-canvas"></canvas>
+
+  <!-- Ambient Radial Glow -->
+  <div class="ambient-glow" id="ambientGlow"></div>
+
+  <!-- Gateway Jukebox & Track Selector Modal (Choose & Close Library + YTM Playlist Selector) -->
+  <div class="gateway-overlay hidden" id="gatewayOverlay" data-lenis-prevent role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="gatewayTitle">
+    <div class="gateway-card jukebox-modal">
+      <header class="jukebox-sticky-header">
+        <div class="jukebox-header-top">
+          <div class="jukebox-tabs" role="tablist" aria-label="Mode perpustakaan musik">
+            <button type="button" id="tabInstalledBtn" class="jukebox-tab active" role="tab" aria-selected="true" aria-controls="panelInstalled">
+              Koleksi Terpasang (<span id="tabInstalledCount">0</span>)
+            </button>
+            <button type="button" id="tabPlaylistBtn" class="jukebox-tab" role="tab" aria-selected="false" aria-controls="panelPlaylistCatalog">
+              + Impor Playlist YTM / Spotify (<span id="tabPlaylistCount">239</span>)
+            </button>
+          </div>
+          <h1 class="sr-only" id="gatewayTitle">Anthology Library</h1>
+
+          <input type="search" id="jukeboxSearch" class="jukebox-search-input" placeholder="Cari judul atau artis..." aria-label="Cari judul atau artis lagu" autocomplete="off">
+
+          <div class="jukebox-mood-group" id="jukeboxMoodGroup" role="group" aria-label="Filter karakter energi lagu">
+            <button type="button" class="mood-pill active" data-mood="all" aria-pressed="true">Semua</button>
+            <button type="button" class="mood-pill" data-mood="calm" aria-pressed="false">Tenang</button>
+            <button type="button" class="mood-pill" data-mood="groovy" aria-pressed="false">Upbeat</button>
+            <button type="button" class="mood-pill" data-mood="intense" aria-pressed="false">Klimaks</button>
+          </div>
+
+          <div class="jukebox-genre-wrap" id="jukeboxGenreWrap">
+            <label class="sr-only" for="jukeboxGenreSelect">Filter Genre Koleksi</label>
+            <select id="jukeboxGenreSelect" class="jukebox-genre-select" aria-label="Filter Genre Koleksi">
+              <option value="all">Genre: Semua</option>
+            </select>
+          </div>
+
+          <div class="jukebox-header-actions">
+            <div class="jukebox-queue-pill" id="jukeboxQueueBadge" hidden>
+              <span id="jukeboxQueueCountLabel">Antrean: 0</span>
+              <button type="button" id="btnClearQueue" class="jukebox-queue-clear" aria-label="Kosongkan antrean putar berikutnya" title="Kosongkan antrean">✕</button>
+            </div>
+            <span class="jukebox-result-count" id="jukeboxResultCount" role="status" aria-live="polite">0 lagu</span>
+            <label for="audioFileInput" class="jukebox-upload-btn" title="Muat berkas MP3 Anda sendiri">
+              <svg class="ui-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <span>File MP3</span>
+            </label>
+            <label for="folderUploadInput" class="jukebox-upload-btn" title="Muat seluruh folder musik lokal ke antrean">
+              <svg class="ui-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg>
+              <span>Folder</span>
+            </label>
+            <input type="file" id="audioFileInput" accept="audio/*" multiple hidden>
+            <input type="file" id="folderUploadInput" webkitdirectory directory multiple accept="audio/*" hidden>
+            <button type="button" id="btnOpenTapSyncJukebox" class="jukebox-upload-btn jukebox-sync-cta" title="Buat &amp; sinkronkan lirik karaoke (Tap-to-Sync Studio)">
+              <svg class="ui-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/></svg>
+              <span>Buat / Sync Lirik</span>
+            </button>
+            <button type="button" id="btnOpenLyricSearchJukebox" class="jukebox-upload-btn" title="Cari &amp; unduh lirik otomatis dari LRCLIB">
+              <svg class="ui-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <span>Cari &amp; Unduh Lirik</span>
+            </button>
+            <button type="button" id="btnCloseGateway" class="jukebox-close-btn" aria-label="Tutup Anthology Library (Esc)" title="Tutup (Esc)">✕</button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Tab Panel 1: Installed Tracks (14 Originals + Downloaded Playlist Tracks) -->
+      <div id="panelInstalled" class="jukebox-tabpanel" role="tabpanel" aria-labelledby="tabInstalledBtn">
+        <div class="tracks-grid" id="tracksGrid"></div>
+        <div class="jukebox-empty-state" id="jukeboxEmptyState" hidden>Tidak ada lagu yang cocok dengan pencarian Anda.</div>
+      </div>
+
+      <!-- Tab Panel 2: Universal Playlist Selector ("Choose & Close") -->
+      <div id="panelPlaylistCatalog" class="jukebox-tabpanel" role="tabpanel" aria-labelledby="tabPlaylistBtn" hidden>
+        <div class="playlist-url-bar">
+          <div class="playlist-url-input-wrap">
+            <input type="url" id="playlistUrlInput" class="playlist-url-input" placeholder="Tempel URL YouTube Music (...list=...) atau Spotify (open.spotify.com/playlist/...)" aria-label="URL Playlist YouTube Music atau Spotify" autocomplete="off">
+            <button type="button" id="btnLoadPlaylistUrl" class="btn-primary-sm">Muat Playlist</button>
+            <button type="button" id="btnResetDefaultPlaylist" class="btn-secondary-sm" title="Kembali ke Playlist Utama (239 lagu)">Playlist Utama</button>
+          </div>
+          <div class="playlist-catalog-meta" id="playlistCatalogMeta">Menampilkan playlist tersimpan...</div>
+        </div>
+        <div class="tracks-grid playlist-grid" id="playlistGrid"></div>
+        <div class="jukebox-empty-state" id="playlistEmptyState" hidden>Tidak ada lagu playlist yang cocok dengan pencarian Anda.</div>
+        <div class="playlist-action-bar">
+          <div class="playlist-status-col">
+            <div class="playlist-action-status" id="playlistImportStatus" role="status" aria-live="polite">
+              Pilih lagu dari playlist untuk diunduh dan ditambahkan ke Koleksi Terpasang.
+            </div>
+            <div class="playlist-progress-wrap" id="playlistProgressWrap" hidden>
+              <div class="playlist-progress-track">
+                <div class="playlist-progress-fill" id="playlistProgressFill" style="width: 0%"></div>
+              </div>
+              <span class="playlist-progress-pct" id="playlistProgressPct">0%</span>
+            </div>
+          </div>
+          <div class="playlist-action-btns">
+            <button type="button" id="btnResetPlaylistSelection" class="btn-secondary-sm" disabled>Reset Pilihan</button>
+            <button type="button" id="btnClosePlaylistBar" class="btn-secondary-sm">Tutup</button>
+            <button type="button" id="btnImportSelected" class="btn-primary-sm" disabled>Unduh &amp; Tambahkan Terpilih (0)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Audio Controls HUD (Unified 1-Row Minimalist Cinema Bar) -->
+  <nav class="audio-hud" id="audioHud" aria-label="Kontrol Pemutar & Studio Audio">
+    <!-- 1. Track Switcher + Active Act Pill -->
+    <button type="button" id="btnChangeTrack" class="hud-track-switcher" aria-label="Pilih lagu dari Anthology Library (Shortcut L)" title="Ganti Lagu (L)">
+      <span class="hud-dot" aria-hidden="true"></span>
+      <span class="hud-track-name" id="hudTrackName">Belum ada lagu</span>
+      <span class="hud-chevron" aria-hidden="true">▾</span>
+    </button>
+
+    <button type="button" id="hudActPill" class="hud-act-pill" title="Lompat ke babak berikutnya">BABAK I · VERSE</button>
+
+    <div class="hud-controls">
+      <!-- 2. Play / Pause + Time Readout -->
+      <button type="button" id="btnPlayPause" class="hud-btn" aria-label="Putar atau jeda audio (Spasi)" title="Putar / Jeda (Spasi)">
+        <svg id="iconPause" width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+        <svg id="iconPlay" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" style="display: none;"><path d="M8 5v14l11-7z"/></svg>
+      </button>
+
+      <div class="hud-time-readout" aria-label="Waktu lagu">
+        <span class="hud-time-text" id="hudTimeCurrent">00:00</span>
+        <span class="hud-time-sep" aria-hidden="true">/</span>
+        <span class="hud-time-text" id="hudTimeDuration">04:00</span>
+      </div>
+
+      <!-- 3. Progress Seekbar (+ A-B Loop indicator) -->
+      <div class="hud-progress-bar" id="hudProgressBar" role="slider" tabindex="0" aria-label="Posisi durasi lagu" title="Klik untuk melompat ke detik lagu (Tekan [ / ] untuk A-B Loop)">
+        <div class="hud-loop-range" id="hudLoopRange" aria-hidden="true" hidden></div>
+        <div class="hud-progress-fill" id="hudProgressFill"></div>
+        <div class="hud-progress-tooltip" id="progressTooltip">00:00</div>
+      </div>
+
+      <button type="button" id="btnClearLoop" class="hud-chip hud-loop-pill" aria-label="Matikan A-B Loop (Backslash)" title="Matikan A-B Loop (\)" hidden>
+        <span id="hudLoopLabel">A–B ×</span>
+      </button>
+
+      <!-- 4. Compact Volume Slider -->
+      <div class="hud-volume">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+        <input type="range" id="volumeSlider" min="0" max="1" step="0.05" value="0.85" aria-label="Volume audio">
+      </div>
+
+      <!-- 5. Lirik (KeyT) & Studio ▾ (KeyD) -->
+      <button type="button" id="btnLyricDrawer" class="hud-chip" aria-pressed="false" aria-controls="lyricDrawer" aria-label="Buka panel lirik lengkap (Shortcut T)" title="Panel Lirik Lengkap (T)">
+        <span>Lirik</span>
+      </button>
+
+      <button type="button" id="btnStudioPopover" class="hud-chip" aria-pressed="false" aria-expanded="false" aria-controls="studioPopover" aria-label="Buka panel Studio dan kontrol sekunder (Shortcut D)" title="Panel Studio & Telemetri (D)">
+        <span class="chip-dot"></span>
+        <span>Studio ▾</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Chapter Timeline & Lyric Signal Indicator Strip -->
+  <div class="chapter-signal-strip" id="chapterSignalStrip" aria-label="Indikator Babak & Status Lirik">
+    <div class="chapter-steps" role="navigation" aria-label="Navigasi Babak Cerita">
+      <button type="button" class="chapter-step active" data-act="act1" title="Lompat ke Babak I · Verse">BABAK I · VERSE</button>
+      <span class="chapter-sep" aria-hidden="true">→</span>
+      <button type="button" class="chapter-step" data-act="act2" title="Lompat ke Babak II · Rising">BABAK II · RISING</button>
+      <span class="chapter-sep" aria-hidden="true">→</span>
+      <button type="button" class="chapter-step" data-act="act3" title="Lompat ke Babak III · Climax">BABAK III · CLIMAX</button>
+      <span class="chapter-sep" aria-hidden="true">→</span>
+      <button type="button" class="chapter-step" data-act="act4" title="Lompat ke Babak IV · Outro">BABAK IV · OUTRO</button>
+    </div>
+    <div class="main-genre-wrap">
+      <label class="sr-only" for="mainGenreSelect">Filter Genre Antrean Utama</label>
+      <select id="mainGenreSelect" class="main-genre-select" aria-label="Filter Genre Antrean Utama" title="Filter radio Auto-Next berdasarkan Genre">
+        <option value="all">Genre: Semua</option>
+      </select>
+    </div>
+    <div class="signal-status-pill" id="signalStatusPill" data-state="synced" role="status" aria-live="polite">
+      <span class="signal-dot" id="signalStatusDot" aria-hidden="true">●</span>
+      <span class="signal-text" id="signalStatusText">Lirik Tersinkron</span>
+    </div>
+  </div>
+
+  <!-- Auto-Scroll Pause Countdown Pill -->
+  <div class="autoscroll-countdown-pill" id="autoScrollCountdownPill" role="status" aria-live="polite" hidden>
+    Auto-Scroll dilanjutkan dalam 4d...
+  </div>
+
+  <!-- Smart "Up Next" Preview Banner (Active during final 15s when Auto-Next is ON) -->
+  <aside class="up-next-pill" id="upNextPill" aria-label="Pratinjau Lagu Berikutnya" hidden>
+    <div class="up-next-info">
+      <span class="up-next-eyebrow">BERIKUTNYA</span>
+      <span class="up-next-title" id="upNextTrackLabel">Judul · Genre</span>
+    </div>
+    <div class="up-next-actions">
+      <button type="button" id="btnUpNextPlay" class="up-next-btn is-primary">Putar Sekarang</button>
+      <button type="button" id="btnUpNextSkip" class="up-next-btn">Lewati</button>
+    </div>
+  </aside>
+
+  <!-- Cinema Mode Exit Pill (Appears when in Fullscreen Cinema Mode) -->
+  <button id="btnExitCinema" class="btn-exit-cinema" title="Keluar Mode Bioskop (Esc)">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    <span>Keluar Bioskop</span>
+  </button>
+
+  <!-- Interactive Floating Audio Toast -->
+  <div class="audio-toast" id="audioToast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Drag & Drop Custom Studio Overlay -->
+  <div class="drop-overlay" id="dropOverlay" aria-hidden="true">
+    <div class="drop-overlay-card">
+      <div class="drop-eyebrow">CUSTOM AUDIO STUDIO</div>
+      <h2 class="drop-title">Lepas Berkas MP3, Folder Musik, atau .LRC</h2>
+      <p class="drop-desc">Jatuhkan berkas audio (.mp3/.wav), satu folder musik sekaligus, dan/atau lirik .lrc untuk dimuat ke antrean &amp; Panggung Sinema.</p>
+    </div>
+  </div>
+
+  <!-- Unified Studio Popover Drawer (Top Right under Studio ▾, Toggle via KeyD) -->
+  <aside class="studio-popover" id="studioPopover" aria-label="Panel Studio dan Telemetri" data-lenis-prevent hidden>
+    <!-- Compact Header: Title + Telemetry Single Row -->
+    <div class="studio-header-compact">
+      <div class="studio-header-top">
+        <span class="studio-eyebrow">STUDIO DIRECTOR</span>
+        <button type="button" id="btnCloseStudioPopover" class="studio-btn-close" aria-label="Tutup panel Studio (Shortcut D)" title="Tutup (D)">✕</button>
+      </div>
+      <div class="studio-telemetry-row" aria-label="Telemetri Studio">
+        <span class="telemetry-chip"><span class="telemetry-dot"></span> <strong id="directorFps">60</strong> FPS</span>
+        <span class="telemetry-sep">·</span>
+        <span class="telemetry-chip">SPEED: <strong id="directorSpeed">1.0x</strong></span>
+        <span class="telemetry-sep">·</span>
+        <span class="telemetry-chip" id="directorDsp">Studio Master</span>
+        <!-- Hidden anchors for loop compatibility -->
+        <span id="directorTime" hidden>0.00s</span>
+        <span id="directorRate" hidden>0.0/s</span>
+        <span id="directorPhase" hidden>idle</span>
+        <canvas id="directorVocalWave" width="1" height="1" hidden aria-hidden="true"></canvas>
+      </div>
+    </div>
+
+    <!-- 3 Clean Tab Navigation Buttons -->
+    <nav class="studio-tabs-nav" role="tablist" aria-label="Kategori Pengaturan Studio">
+      <button type="button" class="studio-tab-nav-btn active" role="tab" id="tabBtnAudio" aria-selected="true" aria-controls="studioTabAudio" data-studio-tab="audio">
+        <svg class="ui-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="2" y1="14" x2="6" y2="14"/><line x1="10" y1="8" x2="14" y2="8"/><line x1="18" y1="16" x2="22" y2="16"/></svg>
+        <span>Audio &amp; Sync</span>
+      </button>
+      <button type="button" class="studio-tab-nav-btn" role="tab" id="tabBtnVisual" aria-selected="false" aria-controls="studioTabVisual" data-studio-tab="visual">
+        <svg class="ui-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+        <span>Visual 2D</span>
+      </button>
+      <button type="button" class="studio-tab-nav-btn" role="tab" id="tabBtnExport" aria-selected="false" aria-controls="studioTabExport" data-studio-tab="export">
+        <svg class="ui-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+        <span>Ekspor &amp; Lirik</span>
+      </button>
+    </nav>
+
+    <!-- Tab 1: Audio & Sync Panel -->
+    <section class="studio-tab-panel active" role="tabpanel" id="studioTabAudio" aria-labelledby="tabBtnAudio">
+      <div class="studio-ctrl-group">
+        <span class="studio-ctrl-label">MODE DSP AUDIO</span>
+        <button type="button" id="btnAudioProfile" class="hud-chip studio-dsp-chip" aria-label="Ganti profil DSP audio" title="Ganti Profil DSP (Auto-Adaptif / Studio Master / Midnight Lo-Fi / 8D Spatial / Cathedral Hall / Warm Vinyl)">
+          <span class="chip-dot" id="audioProfileDot" style="background: #A78BFA; box-shadow: 0 0 8px rgba(167, 139, 250, 0.55);"></span>
+          <span id="audioProfileText">Auto-Adaptif</span>
+        </button>
+      </div>
+
+      <div class="studio-ctrl-group">
+        <span class="studio-ctrl-label">ALUR PEMUTARAN</span>
+        <div class="studio-chip-row">
+          <button type="button" id="btnAutoNext" class="hud-chip active" aria-pressed="true" aria-label="Toggle putar otomatis lagu berikutnya">
+            <span class="chip-dot"></span>
+            <span id="autoNextStatusText">Auto-Next</span>
+          </button>
+          <button type="button" id="btnToggleAutoScroll" class="hud-chip active" aria-pressed="true" aria-label="Toggle gulir otomatis">
+            <span class="chip-dot"></span>
+            <span id="autoScrollStatusText">Auto-Scroll</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="studio-ctrl-group">
+        <span class="studio-ctrl-label">PLAYBACK SPEED (PITCH PRESERVED)</span>
+        <div class="studio-seg-group" role="group" aria-label="Kecepatan putar">
+          <button type="button" class="studio-seg-btn" data-speed="0.85" aria-pressed="false">0.85x</button>
+          <button type="button" class="studio-seg-btn active" data-speed="1.0" aria-pressed="true">1.0x</button>
+          <button type="button" class="studio-seg-btn" data-speed="1.15" aria-pressed="false">1.15x</button>
+        </div>
+      </div>
+
+      <div class="studio-ctrl-group">
+        <div class="studio-ctrl-head">
+          <span class="studio-ctrl-label">SLEEP TIMER</span>
+          <span class="studio-sleep-badge" id="sleepRemainingBadge" hidden>00:00</span>
+        </div>
+        <div class="studio-seg-group" role="group" aria-label="Pengatur waktu tidur">
+          <button type="button" class="studio-seg-btn active" data-sleep="off" aria-pressed="true">Off</button>
+          <button type="button" class="studio-seg-btn" data-sleep="15m" aria-pressed="false">15m</button>
+          <button type="button" class="studio-seg-btn" data-sleep="30m" aria-pressed="false">30m</button>
+          <button type="button" class="studio-seg-btn" data-sleep="end" aria-pressed="false">End</button>
+        </div>
+      </div>
+
+      <div class="studio-ctrl-group">
+        <span class="studio-ctrl-label">SYNC LIRIK (±50ms)</span>
+        <div class="studio-sync-row" role="group" aria-label="Kalibrasi sinkronisasi lirik real-time">
+          <button type="button" class="studio-seg-btn" data-sync-delta="-0.05" aria-label="Perlambat lirik 50 milidetik">-0.05s</button>
+          <span class="studio-sync-readout" id="studioSyncReadout" aria-live="polite">0.00s</span>
+          <button type="button" class="studio-seg-btn" data-sync-delta="0.05" aria-label="Percepat lirik 50 milidetik">+0.05s</button>
+          <button type="button" class="studio-seg-btn" data-sync-reset aria-label="Reset offset lirik ke nol">Reset</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 2: Visual 2D Panel -->
+    <section class="studio-tab-panel" role="tabpanel" id="studioTabVisual" aria-labelledby="tabBtnVisual" hidden>
+      <div class="studio-ctrl-group">
+        <span class="studio-ctrl-label">SCENE INTENSITY</span>
+        <div class="studio-seg-group" role="group" aria-label="Mode intensitas visual">
+          <button type="button" class="studio-seg-btn active" data-scene="cinema" aria-pressed="true">Cinema</button>
+          <button type="button" class="studio-seg-btn" data-scene="pure" aria-pressed="false">Pure Viz</button>
+          <button type="button" class="studio-seg-btn" data-scene="ambient" aria-pressed="false">Ambient</button>
+        </div>
+      </div>
+
+      <div class="studio-ctrl-group">
+        <span class="studio-ctrl-label">TAMPILAN BIOSKOP &amp; KENYAMANAN BACA</span>
+        <div class="studio-chip-row">
+          <button type="button" id="btnToggleLetterbox" class="hud-chip active" aria-pressed="true" aria-label="Toggle Dynamic Cinema Letterbox" title="Dynamic 35mm Cinema Letterbox">
+            <svg class="ui-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="2" y1="8" x2="22" y2="8"/><line x1="2" y1="16" x2="22" y2="16"/></svg>
+            <span>Letterbox: ON</span>
+          </button>
+          <button type="button" id="btnToggleExtraReactive" class="hud-chip" aria-pressed="false" aria-label="Toggle Efek Reaktif Ekstra" title="Aktifkan/nonaktifkan pendar kilat beat flash agar pembacaan lirik tetap tenang dan nyaman">
+            <span class="chip-dot"></span>
+            <span id="extraReactiveStatusText">Efek Ekstra: OFF</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="studio-ctrl-group">
+        <div class="studio-ctrl-head">
+          <span class="studio-ctrl-label">
+            <svg class="ui-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+            <span>18 PANGGUNG 2D SINEMATIK</span>
+          </span>
+          <button type="button" id="btnRandomScene2d" class="studio-btn-random" title="Pilih panggung 2D secara acak">
+            <svg class="ui-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+            <span>Acak Panggung</span>
+          </button>
+        </div>
+        <button type="button" class="studio-seg-btn studio-scene-btn-auto" data-scene-2d="auto" aria-pressed="false" title="Auto: Otomatis mengikuti genre &amp; dinamika lagu">
+          <svg class="ui-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/></svg>
+          <span>Auto (Otomatis Sesuai Lagu)</span>
+        </button>
+        <div class="studio-scene-grid" role="group" aria-label="18 Varian Panggung 2D">
+          <button type="button" class="studio-scene-item-btn" data-scene-2d="kinetic-prism" title="Kinetic Prism: Laser speed streaks &amp; beat chevrons"><span class="scene-item-icon">⚡</span><span class="scene-item-name">Kinetic Prism</span></button>
+          <button type="button" class="studio-scene-item-btn" data-scene-2d="rain-mist" title="Rain Mist: Soft mist, slanted rain &amp; streetlamp bokeh"><span class="scene-item-icon">🌧️</span><span class="scene-item-name">Rain Mist</span></button>
+          <button type="button" class="studio-scene-item-btn" data-scene-2d="ember-storm" title="Ember Storm: Rising embers &amp; storm shockwaves"><span class="scene-item-icon">🔥</span><span class="scene-item-name">Ember Storm</span></button>
+          <button type="button" class="studio-scene-item-btn" data-scene-2d="celestial-drift" title="Celestial Drift: Constellation network &amp; stardust"><span class="scene-item-icon">✨</span><span class="scene-item-name">Celestial Drift</span></button>
+          <button type="button" class="studio-scene-item-btn" data-scene-2d="analog-wave" title="Analog Wave: Oscilloscope beam &amp; warm film halation"><span class="scene-item-icon">📻</span><span class="scene-item-name">Analog Wave</span></button>
+          <button type="button" class="studio-scene-item-btn active" data-scene-2d="editorial-silk" aria-pressed="true" title="Editorial Silk (Default): Fluid 3-layer silk aurora &amp; god-rays"><span class="scene-item-icon">🌌</span><span class="scene-item-name">Editorial Silk</span></button>
+          <button type="button" class="studio-scene-item-btn" data-scene-2d="sakura-petals" title="Sakura Petals: Fluttering petal drift &amp; twilight glow"><span class="scene-item-icon">🌸</span><span class="scene-item-name">Sakura Petals</span></button>
+          <button type="button" class="studio-scene-item-btn" data-scene-2d="aurora-curtain" title="Aurora Curtain: Vertical shimmering drapery in night sky"><span class="scene-item-icon">🌠</span><span class="scene-item-name">Aurora Curtain</span></button>
+          <button type="button" class="studio-scene-item-btn" data-scene-2d="monolith-bars" title="Monolith Bars: Architectural frequency light pillars"><span class="scene-item-icon">🏛️</span><span class="scene-item-name">Monolith Bars</span></button>
+          <button type="button" class="studio-scene-item-btn" data-scene-2d="liquid-horizon" title="Liquid Horizon: Ocean waves &amp; specular moon shimmer"><span class="scene-item-icon">🌊</span><span class="scene-item-name">Liquid Horizon</span></button>
+          <button type="button" class="studio-scene-item-btn" data-scene-2d="cyber-grid" title="Cyber Grid: Outrun floor &amp; retro horizontal neon sun"><span class="scene-item-icon">🌆</span><span class="scene-item-name">Cyber Grid</span></button>
+          <button type="button" class="studio-scene-item-btn" data-scene-2d="firefly-meadow" title="Firefly Meadow: Bioluminescent fireflies &amp; meadow mist"><span class="scene-item-icon">🌿</span><span class="scene-item-name">Firefly Meadow</span></button>
+          <button type="button" class="studio-scene-item-btn" data-scene-2d="vinyl-turntable" title="Vinyl Turntable: Rotating vinyl grooves &amp; spindle light"><span class="scene-item-icon">💿</span><span class="scene-item-name">Vinyl Turntable</span></button>
+          <button type="button" class="studio-scene-item-btn" data-scene-2d="eclipse-corona" title="Eclipse Corona: Solar eclipse &amp; undulating flares"><span class="scene-item-icon">🌑</span><span class="scene-item-name">Eclipse Corona</span></button>
+          <button type="button" class="studio-scene-item-btn" data-scene-2d="snowfall-quiet" title="Snowfall Quiet: Drifting snowflakes &amp; crystal cold mist"><span class="scene-item-icon">❄️</span><span class="scene-item-name">Snowfall Quiet</span></button>
+          <button type="button" class="studio-scene-item-btn" data-scene-2d="prism-kaleidoscope" title="Prism Kaleidoscope: Radial symmetry &amp; crystalline mandala"><span class="scene-item-icon">💎</span><span class="scene-item-name">Kaleidoscope</span></button>
+          <button type="button" class="studio-scene-item-btn" data-scene-2d="radar-sonar" title="Radar Sonar: Concentric sonar &amp; rotating radar sweep"><span class="scene-item-icon">📡</span><span class="scene-item-name">Radar Sonar</span></button>
+          <button type="button" class="studio-scene-item-btn" data-scene-2d="golden-dust-rays" title="Golden Dust Rays: Diagonal sunbeams &amp; floating golden dust"><span class="scene-item-icon">☀️</span><span class="scene-item-name">Golden Rays</span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 3: Ekspor & Lirik Panel -->
+    <section class="studio-tab-panel" role="tabpanel" id="studioTabExport" aria-labelledby="tabBtnExport" hidden>
+      <div class="studio-ctrl-group">
+        <span class="studio-ctrl-label">TAMPILAN &amp; BIOSKOP</span>
+        <div class="studio-chip-row">
+          <button type="button" id="btnToggleTranslation" class="hud-chip active" aria-pressed="true" aria-label="Tampilkan atau sembunyikan terjemahan lirik" title="Terjemahan Lirik">
+            <svg class="ui-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            <span>Terjemahan: ON</span>
+          </button>
+          <button type="button" id="btnCinemaMode" class="hud-chip" aria-label="Mode bioskop layar penuh (Shortcut F)" title="Mode Bioskop (F)">
+            <svg class="ui-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+            <span>Mode Bioskop</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="studio-ctrl-group">
+        <span class="studio-ctrl-label">QUOTE CARD PNG &amp; SHARE</span>
+        <div class="studio-export-grid">
+          <button type="button" id="btnQuoteCard" class="hud-chip" aria-label="Unduh kartu kutipan lirik PNG (Shortcut Q)" title="Quote Card PNG (Q)">
+            <svg class="ui-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            <span>Unduh Quote Card</span>
+          </button>
+          <button type="button" id="btnQuoteRatio" class="hud-chip" aria-label="Ganti rasio Quote Card (9:16 Story / 1:1 Feed)" title="Ganti Rasio Quote Card">
+            <svg class="ui-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></svg>
+            <span id="quoteRatioLabel">Rasio: 9:16</span>
+          </button>
+          <button type="button" id="btnCopyQuoteCard" class="hud-chip" aria-label="Salin gambar kartu kutipan ke papan klip" title="Salin Quote Card (Clipboard)">
+            <svg class="ui-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span>Salin Quote Card</span>
+          </button>
+          <button type="button" id="btnShareMoment" class="hud-chip" aria-label="Salin tautan momen &amp; timestamp" title="Bagikan Momen">
+            <svg class="ui-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11.2 4.7"/><path d="M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07l1.6-1.6"/></svg>
+            <span>Bagikan Momen</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="studio-ctrl-group">
+        <span class="studio-ctrl-label">LIRIK &amp; STUDIO SINKRONISASI</span>
+        <div class="studio-chip-row">
+          <button type="button" id="btnExportLrc" class="hud-chip" aria-label="Unduh file lirik .LRC lagu aktif" title="Ekspor Lirik (.LRC)">
+            <svg class="ui-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            <span>Ekspor Lirik (.LRC)</span>
+          </button>
+          <button type="button" id="btnOpenTapSyncPopover" class="hud-chip" aria-label="Buka Tap-to-Sync Lyric Studio" title="Tap-to-Sync Studio">
+            <svg class="ui-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/></svg>
+            <span>Tap-to-Sync Studio</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <div class="director-shortcuts">Spasi: Play • L: Lagu • T: Lirik • D: Studio • [ / ] / \: A-B Loop</div>
+  </aside>
+
+  <!-- Interactive Lyric Timeline Drawer (Slide-Over, Toggle via KeyT) -->
+  <aside class="lyric-drawer" id="lyricDrawer" aria-label="Panel Lirik Lengkap" data-lenis-prevent hidden>
+    <div class="lyric-drawer-header">
+      <div class="lyric-drawer-header-row1">
+        <div class="lyric-drawer-title-wrap">
+          <span class="lyric-drawer-eyebrow">TIMELINE LIRIK</span>
+          <h2 class="lyric-drawer-title" id="lyricDrawerTrackTitle">Belum ada lagu</h2>
+        </div>
+        <button type="button" id="btnCloseLyricDrawer" class="lyric-drawer-close" aria-label="Tutup panel lirik (Shortcut T)" title="Tutup (T)">✕</button>
+      </div>
+      <div class="lyric-drawer-actions lyric-drawer-header-row2">
+        <button type="button" id="btnOpenLyricSearchDrawer" class="lyric-sync-btn" title="Cari &amp; unduh lirik dari LRCLIB">🔍 Cari &amp; Unduh Lirik</button>
+        <button type="button" id="btnOpenTapSyncDrawer" class="lyric-sync-btn lyric-sync-studio-btn" title="Buat atau sinkronkan lirik baru">✨ Buat / Sync Lirik</button>
+      </div>
+    </div>
+    <div class="lyric-sync-bar" role="group" aria-label="Sinkronisasi waktu lirik real-time">
+      <span class="lyric-sync-label">Sync Lirik</span>
+      <button type="button" class="lyric-sync-btn" data-sync-delta="-0.05" aria-label="Geser lirik mundur 50ms">-0.05s</button>
+      <span class="studio-sync-readout" id="drawerSyncReadout">0.00s</span>
+      <button type="button" class="lyric-sync-btn" data-sync-delta="0.05" aria-label="Geser lirik maju 50ms">+0.05s</button>
+      <button type="button" class="lyric-sync-btn" data-sync-reset aria-label="Reset sinkronisasi lirik">Reset</button>
+    </div>
+    <div class="lyric-drawer-list" id="lyricDrawerList" role="list" data-lenis-prevent>
+      <!-- Populated per active track in js/scrolly.js -->
+    </div>
+  </aside>
+
+  <!-- Scrollytelling Journey Container (Clean Editorial Layout) -->
+  <main class="story-container">
+
+    <!-- Act 1: Kesunyian Awal -->
+    <section class="story-section" id="act1" data-theme="slate">
+      <div class="section-content editorial-layout">
+        <div class="act-watermark">I</div>
+        <span class="chapter-badge">BABAK I • KESUNYIAN AWAL</span>
+        <h2 class="cinematic-heading">Ketika Semua Terasa Jauh</h2>
+
+        <p class="cinematic-lead">
+          Malam merayap perlahan dalam kesunyian. Getaran nada akustik membuka kembali memori yang terkunci di sudut batin.
+        </p>
+
+        <div class="scroll-cue">
+          <span>GULIR KE BAWAH ATAU BIARKAN ALUR AUTO-SCROLL</span>
+          <div class="scroll-mouse"><div class="scroll-wheel"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Act 2: Perlahan Meracuni -->
+    <section class="story-section" id="act2" data-theme="indigo">
+      <div class="section-content editorial-layout">
+        <div class="act-watermark">II</div>
+        <span class="chapter-badge">BABAK II • PERLAHAN MERACUNI</span>
+        <h2 class="cinematic-heading">Dia Masih di Sini</h2>
+
+        <p class="cinematic-lead">
+          Kenangan kembali berputar, pelan tetapi tidak mau pergi.
+        </p>
+      </div>
+    </section>
+
+    <!-- Act 3: Saling Menghantam (Climax) -->
+    <section class="story-section" id="act3" data-theme="crimson">
+      <div class="section-content editorial-layout climax-layout">
+        <div class="act-watermark climax-watermark">III</div>
+        <span class="chapter-badge climax-badge">BABAK III • SALING MENGHANTAM</span>
+        <h2 class="cinematic-heading climax-heading">PENYANGKALAN</h2>
+
+        <p class="cinematic-lead climax-lead">
+          Puncak penyangkalan: berpura-pura pulih ketika semuanya justru runtuh.
+        </p>
+
+        <!-- Holographic Audio Frequency Matrix -->
+        <div class="holographic-freq-hud">
+          <div class="hud-metric">
+            <span class="hud-metric-label">BASS IMPACT</span>
+            <span class="hud-metric-value" id="liveBassLevel">0</span>
+            <div class="metric-meter"><div class="metric-meter-bar" id="bassMeterBar"></div></div>
+          </div>
+          <div class="hud-metric">
+            <span class="hud-metric-label">MID SPECTRUM</span>
+            <span class="hud-metric-value" id="liveMidLevel">0</span>
+            <div class="metric-meter"><div class="metric-meter-bar" id="midMeterBar"></div></div>
+          </div>
+          <div class="hud-metric">
+            <span class="hud-metric-label">TREBLE SPARK</span>
+            <span class="hud-metric-value" id="liveTrebleLevel">0</span>
+            <div class="metric-meter"><div class="metric-meter-bar" id="trebleMeterBar"></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Act 4: Kenyataan yang Sepi -->
+    <section class="story-section" id="act4" data-theme="amber">
+      <div class="section-content editorial-layout">
+        <div class="act-watermark">IV</div>
+        <span class="chapter-badge">BABAK IV • KENYATAAN YANG SEPI</span>
+        <h2 class="cinematic-heading">Kenyataan yang Sepi</h2>
+
+        <p class="cinematic-lead">
+          Ketika pertahanan runtuh dan amarah mereda. Tersisa kesadaran bahwa dia takkan pernah kembali.
+        </p>
+        
+        <!-- Enhanced Post-Credit Ending Outro Card (Active during final 8s) -->
+        <div class="outro-card" id="act4OutroCard">
+          <div class="outro-card-header">
+            <img id="outroCoverImg" class="outro-cover-img" src="/icon.svg" alt="Cover Lagu Selesai" width="72" height="72" />
+            <div class="outro-track-meta">
+              <div class="outro-eyebrow" id="outroEyebrow">AKHIR BABAK · STAGE IV</div>
+              <h3 class="outro-title" id="outroTrackTitle">Selesai</h3>
+              <div class="outro-artist-wrap">
+                <span class="outro-artist" id="outroTrackArtist">Artis</span>
+                <span class="outro-dot-sep">•</span>
+                <span class="outro-badge" id="outroTrackBadge">Music</span>
+              </div>
+            </div>
+          </div>
+          <p class="outro-subtitle" id="outroSubtitle">Setiap nada yang selesai meninggalkan ruang tenang untuk bab berikutnya.</p>
+          <div class="outro-actions outro-actions-grid">
+            <button id="btnOutroReplay" class="btn-outline outro-grid-btn" type="button">↻ Putar Ulang</button>
+            <button id="btnOutroNext" class="btn-primary outro-grid-btn" type="button">Lanjut Berikutnya →</button>
+            <button id="btnOutroQuote" class="btn-secondary outro-grid-btn" type="button">🖼️ Quote Card PNG</button>
+            <button id="btnOutroShare" class="btn-outline outro-grid-btn" type="button">🔗 Bagikan Momen</button>
+          </div>
+        </div>
+
+        <div class="experience-footer">
+          <p class="developer-note">Dirancang &amp; Dikembangkan oleh <b>Dava</b> · Interactive Creative Engineering (Web Audio API, Canvas 2D &amp; GSAP Scrollytelling)</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Full-Width Cinematic Progress Bar -->
+  <div id="cinemaProgressBar" class="cinema-progress-line" title="Alur Progres Musik">
+    <div id="cinemaProgressFill" class="cinema-progress-fill"></div>
+  </div>
+
+  <!-- In-Browser Tap-to-Sync Lyric Studio Overlay -->
+  <div id="tapSyncOverlay" class="gateway-overlay tap-sync-overlay hidden" data-lenis-prevent role="dialog" aria-modal="true" aria-labelledby="tapSyncTitle">
+    <div class="tap-sync-panel">
+      <div class="tap-sync-header">
+        <div>
+          <span class="lyric-drawer-eyebrow">CREATOR STUDIO · KARAOKE 50MS</span>
+          <h2 id="tapSyncTitle" class="tap-sync-title">Tap-to-Sync Lyric Studio</h2>
+          <p class="tap-sync-sub" id="tapSyncTrackBadge">Lagu Aktif</p>
+        </div>
+        <button type="button" id="btnCloseTapSync" class="jukebox-close-btn" aria-label="Tutup Tap-to-Sync Studio (Esc)" title="Tutup (Esc)">✕</button>
+      </div>
+
+      <div class="tap-sync-grid">
+        <div class="tap-sync-step">
+          <div class="tap-sync-step-header">
+            <label for="tapSyncLyricsInput" class="tap-sync-label">1. Tempel / Impor Lirik (1 baris = 1 ketukan)</label>
+            <button type="button" id="btnTapSyncImportLrc" class="lyric-sync-btn tap-sync-import-btn" title="Muat berkas .lrc lokal">⬆ Impor .LRC</button>
+            <input type="file" id="tapSyncLrcFileInput" accept=".lrc,.txt" style="display:none;" />
+          </div>
+          <textarea id="tapSyncLyricsInput" class="tap-sync-textarea" rows="7" placeholder="Tempel lirik lagu baris demi baris di sini, atau klik '⬆ Impor .LRC'..."></textarea>
+          <button type="button" id="btnTapSyncStart" class="tap-sync-primary-btn">▶ Mulai Putar &amp; Sync dari Awal</button>
+        </div>
+
+        <div class="tap-sync-step">
+          <div class="tap-sync-meta-row">
+            <span class="tap-sync-label" id="tapSyncProgressLabel">Tempel lirik di Langkah 1</span>
+            <strong class="tap-sync-clock" id="tapSyncClock">00:00.00</strong>
+          </div>
+
+          <div class="tap-sync-cue" id="tapSyncCurrentLine" aria-live="polite">
+            Belum ada baris lirik — tempel lirik terlebih dahulu.
+          </div>
+
+          <div class="tap-sync-controls">
+            <button type="button" id="btnTapSyncTap" class="tap-sync-tap-btn" disabled>⏱ Tap Baris Berikutnya (Spasi)</button>
+            <button type="button" id="btnTapSyncUndo" class="lyric-sync-btn" disabled>↩ Undo 1 Baris</button>
+          </div>
+
+          <div class="tap-sync-log" id="tapSyncRecordedList" aria-label="Daftar timestamp lirik terekam"></div>
+        </div>
+      </div>
+
+      <div class="tap-sync-footer">
+        <span class="tap-sync-hint">3. Terapkan langsung ke karaoke atau simpan berkasnya secara permanen:</span>
+        <div class="tap-sync-export-btns">
+          <button type="button" id="btnTapSyncApply" class="tap-sync-primary-btn" disabled>✨ Terapkan ke Pemutar</button>
+          <button type="button" id="btnTapSyncDownloadLrc" class="lyric-sync-btn" disabled>⬇ Unduh .LRC</button>
+          <button type="button" id="btnTapSyncDownloadJson" class="lyric-sync-btn" disabled>⬇ Unduh .JSON</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Non-Blocking Import Complete Pop-up Banner -->
+  <aside id="importDonePopup" class="import-done-popup hidden" role="status" aria-live="polite">
+    <div class="import-done-text" id="importDoneMessage">✅ Selesai! Lagu baru diunduh ke Koleksi Terpasang.</div>
+    <div class="import-done-actions">
+      <button type="button" id="btnImportDonePlay" class="tap-sync-primary-btn">▶ Putar Lagu Baru</button>
+      <button type="button" id="btnImportDoneClose" class="lyric-sync-btn">Tutup</button>
+    </div>
+  </aside>
+
+  <!-- Multi-Stage Lyric Search & Apply Modal -->
+  <div id="lyricSearchOverlay" class="gateway-overlay tap-sync-overlay hidden" data-lenis-prevent role="dialog" aria-modal="true" aria-labelledby="lyricSearchTitle">
+    <div class="tap-sync-panel lyric-search-panel">
+      <div class="tap-sync-header">
+        <div>
+          <span class="lyric-drawer-eyebrow">MULTI-STAGE LRCLIB</span>
+          <h2 id="lyricSearchTitle" class="tap-sync-title">Cari &amp; Unduh Lirik</h2>
+          <p class="tap-sync-sub" id="lyricSearchTrackBadge">Lagu Aktif</p>
+        </div>
+        <button type="button" id="btnCloseLyricSearch" class="jukebox-close-btn" aria-label="Tutup Pencarian Lirik (Esc)" title="Tutup (Esc)">✕</button>
+      </div>
+      <div class="lyric-search-bar">
+        <input type="search" id="lyricSearchQueryInput" class="tap-sync-textarea lyric-search-input" placeholder="Ketik judul atau artis (misal: ALMIGHTY Tokyo Ska Paradise Orchestra)" aria-label="Kata kunci pencarian lirik">
+        <button type="button" id="btnRunLyricSearch" class="tap-sync-primary-btn">🔍 Cari</button>
+      </div>
+      <div id="lyricSearchResults" class="lyric-search-results" role="list"></div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
