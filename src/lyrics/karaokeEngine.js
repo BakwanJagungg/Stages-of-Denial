@@ -8,7 +8,6 @@ import { triggerHighlightPulse, triggerLyricSentiment, getLiveAudioDynamics } fr
 import { analyzeLyricMotif } from './lyricSentiment.js';
 
 const kineticStage = document.getElementById('kineticStage');
-const subtitleTokenizerHost = document.createElement('div');
 
 const RAPID_GAP_THRESHOLD_SEC = 0.35;
 const SPACIOUS_GAP_THRESHOLD_SEC = 0.7;
@@ -265,7 +264,8 @@ export function hasActiveVocalLyric() {
 }
 
 function tokenizeSubtitleHtml(html) {
-  subtitleTokenizerHost.innerHTML = html || '';
+  // Inert document: HTML from user .lrc files must never load resources or run handlers
+  const host = new DOMParser().parseFromString(html || '', 'text/html').body;
   const tokens = [];
 
   function walk(node, isHighlight = false) {
@@ -287,8 +287,7 @@ function tokenizeSubtitleHtml(html) {
     }
   }
 
-  subtitleTokenizerHost.childNodes.forEach((child) => walk(child, false));
-  subtitleTokenizerHost.textContent = '';
+  host.childNodes.forEach((child) => walk(child, false));
   return tokens;
 }
 
